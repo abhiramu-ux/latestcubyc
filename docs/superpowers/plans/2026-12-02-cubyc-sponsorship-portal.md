@@ -40,7 +40,7 @@ supabase/migrations/0001_schema.sql      tables, enums, indexes
 supabase/migrations/0002_rls.sql         helper fns + policies
 supabase/migrations/0003_triggers.sql    audit log, updated_at, company lead
 supabase/seed.sql                        season 2027, settings, lists from Setup sheet
-scripts/verify-rls.ts                    signs in as each role, asserts allowed/denied writes
+scripts/verify-rls.mts                    signs in as each role, asserts allowed/denied writes
 src/lib/supabase/server.ts | client.ts | admin.ts   clients (admin = service role, server-only)
 src/lib/auth.ts                          getSessionProfile(), requireRole()
 src/lib/domain/ist.ts                    IST date helpers
@@ -124,7 +124,7 @@ plus `findDuplicates` returning `by:'phone'` for a contact whose phone matches a
 
 ### Task 2: Database schema, RLS, seed
 
-**Files:** `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_triggers.sql`, `supabase/seed.sql`, `scripts/verify-rls.ts`, `.env.local.example`
+**Files:** `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_triggers.sql`, `supabase/seed.sql`, `scripts/verify-rls.mts`, `.env.local.example`
 
 **Interfaces:**
 - Produces: the Data Model above. SQL helpers `public.my_role() returns text` and `public.is_staff() returns bool` (admin or member), both `security definer stable`. A trigger that writes `audit_log` on UPDATE of `companies` (stage, tier, deal_type, every money and date column, lead_id, approval) and `contacts` (claimed_by), with actor `auth.uid()`. A trigger that sets `companies.lead_id` to the first `claimed_by` when the lead is null.
@@ -139,13 +139,13 @@ plus `findDuplicates` returning `by:'phone'` for a contact whose phone matches a
   - `audit_log`: read admin + faculty, never writable by clients
 - [ ] **Step 2:** `seed.sql` holds season "CUBYC 2027" (current), settings with the Global Constraints defaults, and every Setup list verbatim: 14 stages, 2 deal types, 23 categories, 18 tiers with brochure prices (Title 40,00,000 → slots 1; Co-title 30,00,000 → 1; Powered by 20,00,000 → 1; Co-powered 15,00,000 → 2; Associate 10,00,000 → null; Event partner 7,00,000 → null; General partner rows have no price), 9 outcomes, decline reasons (Budget used up, Wrong timing, Not our audience, No response, Policy – no fest sponsorships, Other), lead sources (Cold call, LinkedIn, Email, Alumni, Faculty referral, Personal network, Other), and do-not-pitch keywords from Plan pt 12.
 - [ ] **Step 3 (needs user):** Create the Supabase project. Apply migrations and seed via the Supabase SQL editor, or `npx supabase db push` with the access token. Fill `.env.local`.
-- [ ] **Step 4:** `scripts/verify-rls.ts` uses the service role to create three test users (admin, member A, member B, faculty), then signs in as each and checks:
+- [ ] **Step 4:** `scripts/verify-rls.mts` uses the service role to create three test users (admin, member A, member B, faculty), then signs in as each and checks:
   - faculty update on a company is denied
   - member B logging a call on A's contact is denied, but B adding a note is allowed
   - two parallel `claim_contact` calls give exactly one winner
   - a member can't edit settings
 
-  It deletes the users afterwards. Run `npx tsx scripts/verify-rls.ts`; expect all checks to pass.
+  It deletes the users afterwards. Run `npx tsx scripts/verify-rls.mts`; expect all checks to pass.
 - [ ] **Step 5:** Commit `feat: database schema, RLS and seed`.
 
 ### Task 3: Auth, app shell, Start work
@@ -370,7 +370,7 @@ Proposal repeat: in Task 7, a contact whose latest outcome is `proposal_sent` wi
 ### Task 18: Design polish, checks, deploy
 
 - [ ] **Step 1:** Run the `impeccable` / `design-taste-frontend` review on the member home, LogSheet, companies, company page and dashboard at 375 px and 1440 px. Fix what it flags: type scale, spacing, focus states, stage colour system, empty states, and loading skeletons without layout shift.
-- [ ] **Step 2:** `npm run build` with zero type errors, `npm test` all green, then `npx tsx scripts/verify-rls.ts` should pass.
+- [ ] **Step 2:** `npm run build` with zero type errors, `npm test` all green, then `npx tsx scripts/verify-rls.mts` should pass.
 - [ ] **Step 3 (needs user):** Push to GitHub (private repo), import into Vercel, set env vars, deploy. In Supabase Auth set Site URL = the Vercel URL.
 - [ ] **Step 4:** Smoke test on the live URL:
   - admin creates a member and a faculty account
