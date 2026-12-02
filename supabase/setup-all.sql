@@ -581,3 +581,23 @@ insert into public.templates (name, kind, subject, body, position) values
    E'1. Hi {contact_first_name}, this is {member_name} from CHRIST University, Yeshwanthpur campus.\n2. We run CUBYC Fest on 4–5 Feb 2027, a large student crowd in Bengaluru.\n3. I think {company} could reach them through a stall, stage time or an event partnership.\n4. Can I send you our brochure on email or WhatsApp?\n5. When is a good time to follow up?', 3),
   ('Morning digest', 'digest', 'Your follow-ups for {date}',
    E'Good morning {member_name},\n\nYou have {due_count} follow-ups today and {overdue_count} overdue.', 4);
+
+-- New Supabase projects do not expose public tables to the API roles by default.
+-- Row-level security (0002) still decides which rows each person can see or change;
+-- these grants only let the roles reach the tables at all.
+
+grant usage on schema public to authenticated, service_role;
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+-- profiles: people may read everyone, but only change their own phone and digest choice
+revoke insert, update, delete on public.profiles from authenticated;
+grant update (phone, digest_opt_in) on public.profiles to authenticated;
+
+-- the audit log is written by triggers only
+revoke insert, update, delete on public.audit_log from authenticated;
