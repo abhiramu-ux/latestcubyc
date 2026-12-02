@@ -8,13 +8,13 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
 const btn: Record<BtnVariant, string> = {
-  primary: "bg-navy text-navy-ink hover:brightness-110 active:brightness-95",
-  secondary: "bg-surface text-ink border border-line-strong hover:bg-sunken",
-  ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
+  primary: "bg-navy text-navy-ink font-semibold hover:brightness-105 active:translate-y-px shadow-[0_6px_18px_-8px_rgba(198,255,61,0.55)]",
+  secondary: "bg-surface text-ink border border-line-strong hover:bg-raised",
+  ghost: "text-ink-2 hover:bg-raised hover:text-ink",
   danger: "bg-surface text-bad border border-line-strong hover:bg-bad-soft",
 };
 const btnBase =
-  "inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 h-10 md:h-9 text-sm font-medium transition-[background-color,filter] duration-150 disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 h-10 md:h-9 text-sm font-medium transition-[background-color,filter,transform] duration-150 disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
 
 export function Button({
   variant = "secondary",
@@ -55,9 +55,9 @@ export function Field({
 }
 
 export const inputCls =
-  "h-11 md:h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none";
+  "h-11 md:h-9 w-full rounded-lg border border-line-strong bg-sunken px-3 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none";
 export const textareaCls =
-  "min-h-24 w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none";
+  "min-h-24 w-full rounded-lg border border-line-strong bg-sunken px-3 py-2 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none";
 
 export function Input(p: ComponentProps<"input">) {
   return <input {...p} className={cx(inputCls, p.className)} />;
@@ -69,7 +69,7 @@ export function Select({ className, ...p }: ComponentProps<"select">) {
   return <select {...p} className={cx(inputCls, "pr-8", className)} />;
 }
 
-type Tone = "neutral" | "navy" | "gold" | "good" | "warn" | "bad";
+type Tone = "neutral" | "navy" | "gold" | "good" | "warn" | "bad" | "violet" | "cyan";
 const tones: Record<Tone, string> = {
   neutral: "bg-sunken text-ink-2 border-line",
   navy: "bg-navy-soft text-navy border-transparent",
@@ -77,6 +77,8 @@ const tones: Record<Tone, string> = {
   good: "bg-good-soft text-good border-transparent",
   warn: "bg-warn-soft text-warn border-transparent",
   bad: "bg-bad-soft text-bad border-transparent",
+  violet: "bg-violet-soft text-violet border-transparent",
+  cyan: "bg-cyan-soft text-cyan border-transparent",
 };
 
 export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
@@ -87,25 +89,34 @@ export function Badge({ tone = "neutral", children, className }: { tone?: Tone; 
   );
 }
 
-const STAGE_TONE: Record<string, Tone> = {
-  "Not contacted": "neutral",
-  "Email sent": "neutral",
-  "Follow-up 1": "neutral",
-  "Follow-up 2": "neutral",
-  "Follow-up 3": "neutral",
-  Replied: "navy",
-  "Call or meeting scheduled": "navy",
-  "Proposal sent": "gold",
-  Negotiation: "gold",
-  "Verbally agreed": "warn",
-  "Agreement signed": "good",
-  "Payment received": "good",
-  Declined: "bad",
-  Cold: "neutral",
+type BandStyle = { cls: string };
+const SOLID = (bg: string) => ({ cls: `${bg} text-[#10140a]` });
+const SOFT = (cls: string) => ({ cls });
+const STAGE_BAND: Record<string, BandStyle> = {
+  "Not contacted": SOFT("bg-line text-ink-3"),
+  "Email sent": SOFT("bg-line text-ink-2"),
+  "Follow-up 1": SOFT("bg-line text-ink-2"),
+  "Follow-up 2": SOFT("bg-line text-ink-2"),
+  "Follow-up 3": SOFT("bg-line text-ink-2"),
+  Replied: SOFT("bg-cyan-soft text-cyan"),
+  "Call or meeting scheduled": SOFT("bg-cyan-soft text-cyan"),
+  "Proposal sent": SOLID("bg-violet"),
+  Negotiation: SOLID("bg-gold"),
+  "Verbally agreed": SOLID("bg-warn"),
+  "Agreement signed": SOLID("bg-navy"),
+  "Payment received": SOLID("bg-good"),
+  Declined: SOFT("bg-bad-soft text-bad"),
+  Cold: SOFT("bg-line text-ink-3"),
 };
 
+/** A stage reads as a festival access band: uppercase, tight, with a snap-tab notch. */
 export function StageBadge({ stage }: { stage: string }) {
-  return <Badge tone={STAGE_TONE[stage] ?? "neutral"}>{stage}</Badge>;
+  const b = STAGE_BAND[stage] ?? SOFT("bg-line text-ink-2");
+  return (
+    <span className={cx("band inline-flex h-[22px] items-center rounded-l-[5px] pl-2 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase", b.cls)}>
+      {stage}
+    </span>
+  );
 }
 
 export function Money({ value, short, className }: { value: number | null | undefined; short?: boolean; className?: string }) {
@@ -114,7 +125,7 @@ export function Money({ value, short, className }: { value: number | null | unde
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-lg border border-line bg-surface", className)}>{children}</section>;
+  return <section className={cx("rounded-xl border border-line bg-surface/90 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.7)]", className)}>{children}</section>;
 }
 
 export function SectionHead({ title, action, sub }: { title: string; action?: ReactNode; sub?: ReactNode }) {
@@ -133,7 +144,7 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: ReactNo
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[26px] leading-tight font-bold">{title}</h1>
         {sub ? <p className="mt-0.5 text-sm text-ink-3">{sub}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

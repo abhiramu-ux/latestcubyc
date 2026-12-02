@@ -1,57 +1,48 @@
 @import "tailwindcss";
 
+/*
+  World: festival wristband.
+  Night-ink ground (the team logs on phones, often late), Tyvek-neon bands for state,
+  one personal band colour per member, a printed strip across the top.
+*/
 :root {
-  --paper: #f6f5f1;
-  --surface: #ffffff;
-  --sunken: #efeee9;
-  --line: #e2e0d8;
-  --line-strong: #cfccc1;
-  --ink: #17191f;
-  --ink-2: #4a4d57;
-  --ink-3: #7c7f88;
-  --navy: #1f3a6e;
-  --navy-ink: #ffffff;
-  --navy-soft: #e6ebf4;
-  --gold: #b9862a;
-  --gold-soft: #f6ecd8;
-  --good: #1f7a4d;
-  --good-soft: #e1f1e7;
-  --warn: #a45f06;
-  --warn-soft: #fbecd5;
-  --bad: #b3261e;
-  --bad-soft: #f8e1df;
-  --focus: #2f5fd0;
-}
+  color-scheme: dark;
+  --paper: #0e0b1a;          /* night ink ground */
+  --surface: #17132a;        /* panels */
+  --sunken: #120f22;         /* wells, table heads */
+  --raised: #1f1a38;         /* hover */
+  --line: #2a2447;
+  --line-strong: #3d3566;
+  --ink: #f4f1ff;
+  --ink-2: #c3bce0;
+  --ink-3: #9089b5;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121317;
-    --surface: #1a1c21;
-    --sunken: #16171b;
-    --line: #2a2c33;
-    --line-strong: #3a3d45;
-    --ink: #ecebe6;
-    --ink-2: #b6b5af;
-    --ink-3: #85858a;
-    --navy: #8fb0ee;
-    --navy-ink: #0e1830;
-    --navy-soft: #1d2840;
-    --gold: #d9a94a;
-    --gold-soft: #33291a;
-    --good: #5cc28d;
-    --good-soft: #17301f;
-    --warn: #e5a54a;
-    --warn-soft: #34270f;
-    --bad: #f08b84;
-    --bad-soft: #3a1a18;
-    --focus: #8fb0ee;
-  }
+  /* primary band: lime Tyvek */
+  --navy: #c6ff3d;
+  --navy-ink: #10140a;
+  --navy-soft: rgba(198, 255, 61, 0.12);
+  /* secondary band: hot pink */
+  --gold: #ff5fae;
+  --gold-soft: rgba(255, 95, 174, 0.14);
+  --violet: #9d8cff;
+  --violet-soft: rgba(157, 140, 255, 0.16);
+  --cyan: #45e3ff;
+  --cyan-soft: rgba(69, 227, 255, 0.14);
+
+  --good: #3ee08f;
+  --good-soft: rgba(62, 224, 143, 0.14);
+  --warn: #ffb547;
+  --warn-soft: rgba(255, 181, 71, 0.15);
+  --bad: #ff6b7a;
+  --bad-soft: rgba(255, 107, 122, 0.15);
+  --focus: #45e3ff;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
+  --color-raised: var(--raised);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
@@ -62,27 +53,55 @@
   --color-navy-soft: var(--navy-soft);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
-  --font-sans: var(--font-plex-sans);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
   --font-mono: var(--font-plex-mono);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  background: var(--paper);
 }
 
 body {
-  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.45;
+  background:
+    radial-gradient(900px 420px at 12% -8%, rgba(157, 140, 255, 0.16), transparent 70%),
+    radial-gradient(700px 360px at 100% 0%, rgba(255, 95, 174, 0.08), transparent 70%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+/* Tyvek fibre: a very faint grain so the ground is material, not void */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body > * { position: relative; z-index: 1; }
+
+h1, h2, .display {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .num {
@@ -91,22 +110,38 @@ body {
   letter-spacing: -0.01em;
 }
 
+::selection { background: var(--navy); color: var(--navy-ink); }
+input, textarea { caret-color: var(--navy); }
+a { text-underline-offset: 3px; }
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
+* { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+
 /* inputs never zoom on iOS: keep 16px on touch screens */
-input, select, textarea {
-  font-size: 16px;
-}
+input, select, textarea { font-size: 16px; }
 @media (min-width: 768px) {
   input, select, textarea { font-size: 14px; }
 }
+select option { background: var(--surface); color: var(--ink); }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
 
 @media (hover: hover) {
-  .hoverable:hover { background: var(--sunken); }
+  .hoverable:hover { background: var(--raised); }
+}
+
+/* the printed band strip across the top */
+@keyframes band-run { to { transform: translateX(-50%); } }
+.band-run { animation: band-run 60s linear infinite; }
+
+/* wristband chip: a band with a snap-tab notch on the right end */
+.band {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%);
+  padding-right: 12px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

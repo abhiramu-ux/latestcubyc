@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
+// Every page is per-user and live (Supabase session cookies), so nothing is prerendered:
+// cacheComponents stays off.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +10,9 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  experimental: {
+    serverActions: { bodySizeLimit: "10mb" },
   },
 };
 

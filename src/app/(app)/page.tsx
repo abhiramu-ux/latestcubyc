@@ -19,8 +19,8 @@ export default async function Home() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[13px] text-ink-3">{shortDay(today)}, {weekday(today)}</p>
-          <h1 className="text-[22px] font-semibold tracking-tight">Hi {first}</h1>
+          <h1 className="text-[30px] leading-tight font-extrabold">Hi {first}</h1>
+          <p className="text-[13px] text-ink-3">{weekday(today)}, {shortDay(today)}</p>
         </div>
         <StartWork startedAt={att?.started_at ?? null} />
       </div>
