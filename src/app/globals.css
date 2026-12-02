@@ -149,3 +149,39 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
 }
 
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* glass: frosted layers over the night-ink ground (dashboard) */
+.glass-stage {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.06), transparent 22% 78%, rgba(255, 255, 255, 0.03)),
+    rgba(23, 19, 42, 0.55);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.25),
+    0 30px 80px -30px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), transparent 60%), rgba(23, 19, 42, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 28px -16px rgba(0, 0, 0, 0.7);
+}
+.glass-inner {
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.glass-rail {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(14, 11, 26, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.dock-marker { visibility: hidden; }
+.dock-marker[data-ready] {
+  visibility: visible;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), width 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-stage, .glass-panel { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
