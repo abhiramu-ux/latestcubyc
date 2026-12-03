@@ -47,7 +47,7 @@
 
 - [ ] **Step 1: Write `scripts/contrast.test.ts`** — parse `src/app/globals.css`, extract the dark and light values for `--ink-3`, `--signal-text`, `--good-text`, `--warn-text`, `--bad-text`, `--cobalt-text`, `--amber-text`, and assert WCAG contrast ≥ 4.5 against that theme's `--surface`; assert light `--signal-text` is `#8a5e10` (case-insensitive).
 - [ ] **Step 2: Run `npx vitest run scripts/contrast.test.ts`** — Expected: FAIL (old values / missing light gold-text).
-- [ ] **Step 3: Rewrite token blocks in `globals.css`** with the Global Constraints palettes; map amber→stage-reply blue? No: keep names but set `--amber` = `#7FA8FF` (reply/meeting line), `--cobalt` = `#B48CFF` (proposal/negotiation), `--good` = `#5FD3A3`, `--bad` = `#FF6B4A`, `--grey-line` = `#9AA3B8`, `--signal` = gold, `--warn` = gold; pick `*-text` light variants that pass the test. Add the utilities listed in Interfaces; `body` gets `.ground` styling; `::selection` gold on void; focus ring champagne (dark) / gold-text (light).
+- [ ] **Step 3: Rewrite token blocks in `globals.css`** with the Global Constraints palettes; keep the token names but set `--amber` = `#7FA8FF` (reply/meeting line), `--cobalt` = `#B48CFF` (proposal/negotiation), `--good` = `#5FD3A3`, `--bad` = `#FF6B4A`, `--grey-line` = `#9AA3B8`, `--signal` = gold, `--warn` = gold; pick `*-text` light variants that pass the test. Add the utilities listed in Interfaces; `body` gets `.ground` styling; `::selection` gold on void; focus ring champagne (dark) / gold-text (light).
 - [ ] **Step 4: Switch fonts in `layout.tsx`** to `Barlow` / `Barlow_Semi_Condensed` with the same CSS variable names; `themeColor` light `#F4F1EA`, dark `#070914`.
 - [ ] **Step 5: Run `npx vitest run` and `npx next build`** — Expected: all tests PASS, build succeeds.
 - [ ] **Step 6: Commit** `feat(brand): mission control tokens, Barlow, starfield ground`
@@ -144,7 +144,7 @@
 
 **Interfaces:**
 - Consumes `pickTier`, `PARTICLES`, `makeGalaxy` (Task 2).
-- `startGalaxy(canvas: HTMLCanvasElement, opts: { count: number; seed?: number; speed: number; dim?: number; collapse?: () => number }): { stop(): void; resize(): void }` in `galaxy-gl.ts` — raw WebGL2 (fallback WebGL1), one static vertex buffer from `makeGalaxy`, point sprites with soft round falloff in the fragment shader, additive blending; per frame only `uTime`, `uCollapse` (0→1 pulls particles to centre), `uDim` uniforms. Colours: core `#F3D9A4`/`#E9C27A`, arms `#7FA8FF`. DPR `min(devicePixelRatio, 1.5)`. Listens to `webglcontextlost` (stop, call `onFail`) .
+- `startGalaxy(canvas: HTMLCanvasElement, opts: { count: number; seed?: number; speed: number; dim?: number; collapse?: () => number; onFail?: () => void }): { stop(): void; resize(): void }` in `galaxy-gl.ts` — raw WebGL2 (fallback WebGL1), one static vertex buffer from `makeGalaxy`, point sprites with soft round falloff in the fragment shader, additive blending; per frame only `uTime`, `uCollapse` (0→1 pulls particles to centre), `uDim` uniforms. Colours: core `#F3D9A4`/`#E9C27A`, arms `#7FA8FF`. DPR `min(devicePixelRatio, 1.5)`. Listens to `webglcontextlost` (stop, call `onFail`) .
 - `Galaxy({ speed?: number; dim?: number; collapseRef?: React.RefObject<number>; className?: string })` client component: computes tier on mount (`pickTier` with `!!canvas.getContext("webgl2") || !!getContext("webgl")`, `matchMedia("(prefers-reduced-motion: reduce)")`, `navigator.connection?.saveData`, `innerWidth`, `navigator.hardwareConcurrency`); `static` → renders `<Starfield />`; otherwise canvas + `startGalaxy`; pauses on `visibilitychange` and `IntersectionObserver` < 0.01.
 - `Starfield({ className?: string })`: deterministic SVG of ~180 stars (mulberry32 seed 2027) with a dim gold core blur, no animation.
 - Every consumer imports Galaxy via `next/dynamic(() => import("@/components/space/Galaxy").then(m => m.Galaxy), { ssr: false, loading: () => <Starfield /> })`.
@@ -193,13 +193,12 @@
 
 **Interfaces:**
 - Consumes `layoutOrbit`, `STAGE_HUE`, `orbitFor` (Task 2), dynamic `Galaxy` with `dim={0.35}`.
-- `Orbit({ companies: { id: string; name: string; stage: string; amount: number }[]; closed: number; goal: number })`: square SVG (size 520 desktop, full width phone); rings from `layoutOrbit` as thin dashed circles in their hue; dots drawn as one `<path>` per ring (arc-circle subpaths) for performance plus an invisible hit layer of `<circle>`s only when `companies.length <= 400` (above that, hover disabled and a note "Hover off above 400 companies" is not shown — just no tooltip); hover tooltip shows name + `formatLakh(amount)`; core: gold radial glow, centre text "₹1 Cr" target with `formatLakh(closed)` and % of goal as a gold arc around the core; ring labels in `.hud`. Draw-in: rings scale from 0.85 and dots fade in over 900 ms on first view; reduced motion → static.
+- `Orbit({ companies: { id: string; name: string; stage: string; amount: number }[]; closed: number; goal: number })`: square SVG (size 520 desktop, full width phone); rings from `layoutOrbit` as thin dashed circles in their hue; dots drawn as one `<path>` per ring (arc-circle subpaths) for performance plus an invisible hit layer of `<circle>`s only when `companies.length <= 400` (above 400, no hover tooltip); hover tooltip shows name + `formatLakh(amount)`; core: gold radial glow, centre text "₹1 Cr" target with `formatLakh(closed)` and % of goal as a gold arc around the core; ring labels in `.hud`. Draw-in: rings scale from 0.85 and dots fade in over 900 ms on first view; reduced motion → static.
 - `MissionDashboard` hero: Orbit left, closed amount + figures right (existing `Figure` data), galaxy behind at low dim. Remove the glass treatment (no `backdrop-blur`, no translucent white); panels use `Card`/`.chamfer`; chart series colours: `SERIES` → gold, ion blue, aurora; `LANES` colours from `STAGE_HUE`; Dock tabs as `.hud` segmented control with gold underline.
 
-- [ ] **Step 1: Write a test** `src/components/dashboard/__tests__/orbit-data.test.ts` — not needed beyond Task 2's `layoutOrbit` tests; skip new tests, rely on Task 2.
-- [ ] **Step 2: Implement Orbit and restyle MissionDashboard.**
-- [ ] **Step 3: Verify** — seed-free check with real data (0 companies currently: empty core renders, no NaN); temporarily pass 1,500 fake companies in dev only (do not commit) and confirm < 50 ms render, smooth hover off; screenshots 1440/390 dark/light; Lighthouse mobile on `/dashboard` ≥ 85.
-- [ ] **Step 4: Commit** `feat(dashboard): mission dashboard with orbit pipeline`
+- [ ] **Step 1: Implement Orbit and restyle MissionDashboard** (layout maths is covered by Task 2's `layoutOrbit` tests).
+- [ ] **Step 2: Verify** — seed-free check with real data (0 companies currently: empty core renders, no NaN); temporarily pass 1,500 fake companies in dev only (do not commit) and confirm < 50 ms render, smooth hover off; screenshots 1440/390 dark/light; Lighthouse mobile on `/dashboard` ≥ 85.
+- [ ] **Step 3: Commit** `feat(dashboard): mission dashboard with orbit pipeline`
 
 ### Task 10: Page sweep
 
