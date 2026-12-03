@@ -5,7 +5,8 @@ import path from "node:path";
 const css = readFileSync(path.resolve(__dirname, "../src/app/globals.css"), "utf8");
 
 function block(selector: string): Record<string, string> {
-  const start = css.indexOf(selector + " {");
+  // the token block is the last standalone block for that selector (earlier ones set color-scheme only)
+  const start = css.lastIndexOf("\n" + selector + " {");
   if (start < 0) throw new Error(`no block ${selector}`);
   const body = css.slice(start, css.indexOf("}", start));
   const vars: Record<string, string> = {};
