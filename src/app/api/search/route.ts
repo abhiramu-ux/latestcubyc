@@ -18,8 +18,8 @@ export async function GET(req: NextRequest) {
   const q = (req.nextUrl.searchParams.get("q") ?? "").trim();
   if (q.length < 2) return NextResponse.json({ hits: [] });
   const db = await createClient();
-  const { data: auth } = await db.auth.getUser();
-  if (!auth.user) return NextResponse.json({ hits: [] }, { status: 401 });
+  const { data: auth } = await db.auth.getClaims();
+  if (!auth?.claims?.sub) return NextResponse.json({ hits: [] }, { status: 401 });
 
   const { data: s } = await db.from("settings").select("current_season_id").single();
   const season = s?.current_season_id;
