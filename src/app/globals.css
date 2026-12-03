@@ -454,6 +454,17 @@ h1, h2, .display {
 /* the lock: the piece lights champagne for a beat */
 @keyframes piece-flash { 25% { color: var(--champagne); filter: drop-shadow(0 0 10px rgba(233, 194, 122, 0.85)); } }
 
+/* ---------- the orbit (dashboard) ---------- */
+.orbit-ring {
+  transform-box: view-box;
+  animation: orbit-in 900ms var(--ease-out) both, orbit-turn var(--turn, 600s) linear infinite;
+  animation-delay: calc(var(--i, 0) * 90ms), 0s;
+}
+@keyframes orbit-in { from { opacity: 0; scale: 0.86; } to { opacity: 1; scale: 1; } }
+@keyframes orbit-turn { to { rotate: 360deg; } }
+.orbit-arc { animation: orbit-arc 1200ms var(--ease-out) 300ms both; }
+@keyframes orbit-arc { from { stroke-dasharray: 0.0001 100; } }
+
 /* ---------- the boot sequence ---------- */
 @property --iris {
   syntax: "<percentage>";

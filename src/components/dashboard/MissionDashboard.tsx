@@ -1,14 +1,14 @@
 "use client";
 
 /*
-  The season dashboard for faculty and the team, drawn as a line diagram:
-  the route to the goal as a line with milestone stations, the pipeline as stations with counts,
-  a view switch with a sliding marker, counters that run up once, and charts with hover/focus readouts.
-  Panels below the fold reveal as they scroll in. Everything here is real season data.
+  Mission control for the season, for faculty and the team: the orbit (every company around the
+  ₹1 crore core), the pipeline as telemetry, a view switch with a sliding marker, counters that run up
+  once, and charts with hover/focus readouts. Panels below the fold reveal as they scroll in.
+  Everything here is real season data.
 */
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import {
@@ -18,17 +18,22 @@ import {
 import type { Dashboard } from "@/lib/domain/dashboard";
 import { formatINR, formatLakh } from "@/lib/domain/money";
 import { shortDay } from "@/lib/domain/ist";
-import { LineMap, cx } from "@/components/ui";
+import { LineMap, Station, cx } from "@/components/ui";
+import { GalaxyLazy } from "@/components/space/GalaxyLazy";
+import { Orbit } from "./Orbit";
 
 gsap.registerPlugin(useGSAP);
 
-/* data series take the line inks, so they hold in light and dark */
-const SERIES = { lime: "var(--cobalt)", violet: "var(--amber)", pink: "var(--good)" } as const;
+/* data series: gold for the money line, ion blue and aurora beside it; all hold in light and dark */
+const SERIES = { lime: "var(--signal)", violet: "var(--amber)", pink: "var(--good)" } as const;
 
 export type DealCard = { id: string; name: string; stage: string; amount: number; lead: string | null; updated_at: string };
 
-export type GlassyDashboardProps = {
+export type OrbitCompany = { id: string; name: string; stage: string; amount: number };
+
+export type MissionDashboardProps = {
   data: Dashboard;
+  orbit: OrbitCompany[];
   deals: DealCard[];
   stageCounts: Record<string, number>;
   today: string;
@@ -70,7 +75,7 @@ function Panel({ title, sub, action, className, children }: { title: string; sub
     <section className={cx("panel reveal min-w-0 p-4 md:p-5", className)}>
       <header className={cx("mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2", className?.includes("!p-0") && "px-4 pt-4 md:px-5 md:pt-5")}>
         <div className="min-w-0">
-          <h2 className="sign text-[14px] tracking-[0.06em]">{title}</h2>
+          <h2 className="sign text-[13px] tracking-[0.16em]">{title}</h2>
           {sub ? <p className="mt-0.5 text-[12px] text-ink-3">{sub}</p> : null}
         </div>
         {action}
@@ -102,7 +107,7 @@ function Legend({ items }: { items: { label: string; color: string; dashed?: boo
           {i.dashed ? (
             <svg width="14" height="2" aria-hidden><line x1="0" y1="1" x2="14" y2="1" stroke={i.color} strokeWidth="2" strokeDasharray="3 2" /></svg>
           ) : (
-            <i className="size-2 rounded-full" style={{ background: i.color }} aria-hidden />
+            <i className="hex block h-[9px] w-[8px]" style={{ background: i.color }} aria-hidden />
           )}
           {i.label}
         </span>
@@ -123,7 +128,7 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
 
 function ExportButton({ onClick, label = "Export CSV" }: { onClick: () => void; label?: string }) {
   return (
-    <button type="button" onClick={onClick} className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink shadow-1 hover:border-ink-3 hover:bg-sunken">
+    <button type="button" onClick={onClick} className="press inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink hover:border-signal hover:bg-raised">
       <ArrowDownToLine className="size-4" aria-hidden />
       {label}
     </button>
@@ -249,7 +254,7 @@ function CumulativeChart({ rows, today }: { rows: Dashboard["daily"]; today: str
           </div>
           {a ? (
             <div
-              className="pointer-events-none absolute top-1 grid min-w-[150px] -translate-x-1/2 gap-0.5 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-[11.5px] shadow-2"
+              className="pointer-events-none absolute top-1 grid min-w-[150px] -translate-x-1/2 gap-0.5 rounded-[4px] border border-line-strong bg-surface px-2.5 py-2 text-[11.5px] shadow-2"
               style={{ left: `clamp(78px, ${(active! / (rows.length - 1)) * 100}%, calc(100% - 78px))` }}
             >
               <strong>{shortDay(a.day, today)}</strong>
@@ -318,9 +323,9 @@ function MixDonut({ cash, inkind, gp }: { cash: number; inkind: number; gp: numb
             key={p.label}
             aria-pressed={active === i}
             onClick={() => setActive(active === i ? null : i)}
-            className={cx("grid min-h-9 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_42px] items-center gap-2 rounded-lg px-2 text-left text-[12px]", active === i ? "bg-sunken" : "hover:bg-sunken")}
+            className={cx("grid min-h-9 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_42px] items-center gap-2 rounded-[4px] px-2 text-left text-[12px]", active === i ? "bg-sunken" : "hover:bg-sunken")}
           >
-            <span className="flex items-center gap-1.5 truncate"><i className="size-2 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />{p.label}</span>
+            <span className="flex items-center gap-1.5 truncate"><i className="hex block h-[9px] w-[8px] shrink-0" style={{ background: p.color }} aria-hidden />{p.label}</span>
             <span className="h-1 overflow-hidden rounded-full bg-line" aria-hidden><i className="block h-full rounded-full" style={{ width: `${pct[i]}%`, background: p.color }} data-meter /></span>
             <strong className="num text-right">{Math.round(pct[i])}%</strong>
           </button>
@@ -351,8 +356,8 @@ function Dock({ view, onSelect }: { view: View; onSelect: (v: View) => void }) {
     return () => ro.disconnect();
   }, [view]);
   return (
-    <div ref={nav} role="tablist" aria-label="Dashboard views" className="relative grid w-full grid-cols-4 gap-0.5 rounded-xl border border-line bg-sunken p-1 sm:flex sm:w-auto">
-      <span ref={marker} aria-hidden className="dock-marker pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-lg bg-surface shadow-1" />
+    <div ref={nav} role="tablist" aria-label="Dashboard views" className="relative grid w-full grid-cols-4 gap-0.5 rounded-[4px] border border-line bg-sunken p-1 sm:flex sm:w-auto">
+      <span ref={marker} aria-hidden className="dock-marker pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-[3px] border-b-2 border-signal bg-raised" />
       {VIEWS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -361,7 +366,7 @@ function Dock({ view, onSelect }: { view: View; onSelect: (v: View) => void }) {
           aria-current={view === id ? "page" : undefined}
           onClick={() => onSelect(id)}
           className={cx(
-            "press relative z-[1] inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-[13.5px] sm:px-3.5 font-medium whitespace-nowrap transition-colors duration-150 sm:flex-none",
+            "press relative z-[1] inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[3px] px-2 text-[13.5px] sm:px-3.5 font-medium whitespace-nowrap transition-colors duration-150 sm:flex-none",
             view === id ? "text-ink" : "text-ink-3 hover:text-ink",
           )}
         >
@@ -375,14 +380,14 @@ function Dock({ view, onSelect }: { view: View; onSelect: (v: View) => void }) {
 
 function PeriodSwitch({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
-    <div role="group" aria-label="Period" className="inline-flex rounded-xl border border-line bg-sunken p-1">
+    <div role="group" aria-label="Period" className="inline-flex rounded-[4px] border border-line bg-sunken p-1">
       {PERIODS.map((p) => (
         <button
           key={p.id}
           type="button"
           aria-pressed={value === p.id}
           onClick={() => onChange(p.id)}
-          className={cx("press h-8 min-w-[60px] rounded-lg px-3 text-[13px] font-medium whitespace-nowrap", value === p.id ? "bg-surface text-ink shadow-1" : "text-ink-3 hover:text-ink")}
+          className={cx("press h-8 min-w-[60px] rounded-[3px] px-3 text-[13px] font-medium whitespace-nowrap", value === p.id ? "bg-raised text-ink shadow-[inset_0_-2px_0_var(--signal)]" : "text-ink-3 hover:text-ink")}
         >
           {p.label}
         </button>
@@ -403,14 +408,9 @@ function WeekStatus({ s }: { s: Dashboard["weeks"][number]["status"] }) {
   return <span className={cx("inline-flex items-center gap-1 whitespace-nowrap", map.cls)}><map.Icon className="size-3.5" aria-hidden />{s}</span>;
 }
 
-const LANES: { stage: string; color: string }[] = [
-  { stage: "Proposal sent", color: "var(--cobalt)" },
-  { stage: "Negotiation", color: "var(--cobalt)" },
-  { stage: "Verbally agreed", color: "var(--good)" },
-  { stage: "Agreement signed", color: "var(--good)" },
-];
+const LANES = ["Proposal sent", "Negotiation", "Verbally agreed", "Agreement signed"];
 
-export function GlassyDashboard(p: GlassyDashboardProps) {
+export function MissionDashboard(p: MissionDashboardProps) {
   const { data: d, today } = p;
   const [view, setView] = useState<View>("overview");
   const [period, setPeriod] = useState<number>(7);
@@ -493,7 +493,7 @@ export function GlassyDashboard(p: GlassyDashboardProps) {
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-[30px] leading-[1.05] font-extrabold md:text-[34px]">{current.title}</h1>
+            <h1 className="text-[30px] leading-[1.02] font-bold md:text-[38px]">{current.title}</h1>
             <p className="mt-0.5 text-[13px] text-ink-3">{current.sub}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -532,18 +532,37 @@ export function GlassyDashboard(p: GlassyDashboardProps) {
       <div ref={content} key={view} className="min-w-0">
         {view === "overview" ? (
           <div className="grid gap-3 md:gap-4">
-            <Panel title={`Closed against the ${formatLakh(d.goal)} goal`} sub="Sponsorship deals only; general partners are counted separately" className="!p-0">
-              <div className="px-4 pb-4 md:px-5">
-                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-                  <p className="display num text-[40px] leading-none font-extrabold md:text-[52px]"><Counter value={sponsorshipClosed} money /></p>
-                  <p className="flex gap-5 text-[12.5px] text-ink-3">
-                    <span><b className="num text-ink">{(d.progressToGoal * 100).toFixed(1)}%</b> of goal</span>
-                    <span><b className="num text-ink">{d.daysToFest}</b> days to the fest</span>
+            {/* mission hero: the orbit on the void, in both themes */}
+            <section className="reveal chamfer ticks relative min-w-0 overflow-hidden text-rail-ink [--edge:var(--rail-line)] [--fill:var(--rail)]">
+              <GalaxyLazy speed={300} dim={0.35} />
+              <div className="relative grid items-center gap-6 p-4 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:p-7">
+                <Orbit companies={p.orbit} closed={sponsorshipClosed} goal={d.goal} />
+                <div className="min-w-0">
+                  <h2 className="sign text-[12px] tracking-[0.18em] text-rail-ink-2">Closed against the {formatLakh(d.goal)} goal</h2>
+                  <p className="display num mt-3 text-[44px] leading-none font-bold text-champagne md:text-[62px]"><Counter value={sponsorshipClosed} money /></p>
+                  <p className="mt-2 text-[12.5px] text-rail-ink-2">Sponsorship deals only; general partners are counted separately</p>
+                  <dl className="mt-6 grid grid-cols-2 border-y border-rail-line">
+                    <div className="py-3 pr-4">
+                      <dt className="hud text-[10px] text-rail-ink-2">Of goal</dt>
+                      <dd className="display num mt-1 text-[26px] leading-none font-bold">{(d.progressToGoal * 100).toFixed(1)}%</dd>
+                    </div>
+                    <div className="border-l border-rail-line py-3 pl-4">
+                      <dt className="hud text-[10px] text-rail-ink-2">To the fest</dt>
+                      <dd className="display mt-1 flex items-baseline gap-1 leading-none">
+                        <span className="text-[14px] font-semibold text-signal">T−</span>
+                        <span className="num text-[26px] font-bold">{d.daysToFest}</span>
+                        <span className="hud text-[10px] text-rail-ink-2">days</span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="mt-4 max-w-[46ch] text-[12.5px] text-rail-ink-2">
+                    Each dot is a company on its stage ring; the closer to the core, the closer to paid. The gold arc is the share of the goal closed.
                   </p>
                 </div>
-                <GoalLine progress={d.progressToGoal} goal={d.goal} />
               </div>
-              <dl className="grid grid-cols-2 border-t border-line md:grid-cols-4">
+            </section>
+            <section className="panel reveal min-w-0">
+              <dl className="grid grid-cols-2 md:grid-cols-4">
                 <Figure label="Money raised" value={d.moneyRaised} sub={`TDS so far ${formatINR(d.tdsTotal)}`} />
                 <Figure label="Pending pipeline" value={d.pending} warn={d.pending < p.pipelineTarget} sub={d.pending < p.pipelineTarget ? `Below ${formatLakh(p.pipelineTarget)} (3× weekly)` : `${d.inPlayCount} companies in play`} />
                 <Figure label="Payment pending" value={d.paymentPending} sub="Agreed cash not yet received" />
@@ -554,7 +573,7 @@ export function GlassyDashboard(p: GlassyDashboardProps) {
                 <div className="border-l border-line px-4 py-2.5 md:px-5"><dt className="text-ink-3">In play</dt><dd className="num mt-0.5 text-[15px] font-semibold text-ink">{d.inPlayCount}</dd></div>
                 <div className="border-l border-line px-4 py-2.5 md:px-5"><dt className="text-ink-3">Total quoted</dt><dd className="num mt-0.5 text-[15px] font-semibold text-ink">{formatLakh(d.totalQuoted)}</dd></div>
               </dl>
-            </Panel>
+            </section>
             <Panel title="Season pipeline" sub="Every company this season, by the station its deal has reached">
               <LineMap reveal stops={pipelineStops(p.stageCounts)} />
             </Panel>
@@ -679,7 +698,7 @@ export function GlassyDashboard(p: GlassyDashboardProps) {
                         <tr key={m.id} className="border-b border-line last:border-0">
                           <td className="px-4 py-2.5 md:px-5">
                             <span className="inline-flex items-center gap-2">
-                              <span className={cx("inline-flex h-5 items-center rounded-full px-1.5 text-[10.5px] font-semibold", m.presentToday ? "bg-good-soft text-good-text" : "bg-sunken text-ink-3")}>
+                              <span className={cx("inline-flex h-5 items-center rounded-[3px] px-1.5 text-[10.5px] font-semibold", m.presentToday ? "bg-good-soft text-good-text" : "bg-sunken text-ink-3")}>
                                 {m.presentToday ? "In today" : "Not in"}
                               </span>
                               {m.name}
@@ -707,45 +726,6 @@ export function GlassyDashboard(p: GlassyDashboardProps) {
   );
 }
 
-/** The route to the goal: a line from zero to the goal with milestone stations; the closed part is drawn in green. */
-function GoalLine({ progress, goal }: { progress: number; goal: number }) {
-  const pct = Math.min(100, Math.max(0, progress * 100));
-  const marks = [0, 25, 50, 75, 100];
-  return (
-    <div className="mt-6 mb-1" role="meter" aria-label="Progress to goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
-      <div className="relative h-7">
-        <div className="absolute inset-x-[7px] top-1/2 h-[6px] -translate-y-1/2 overflow-hidden rounded-full bg-line">
-          <span data-meter className="block h-full rounded-full bg-good" style={{ width: `${pct}%` }} />
-        </div>
-        {marks.map((m) => {
-          const passed = pct >= m;
-          const end = m === 100;
-          return (
-            <span
-              key={m}
-              aria-hidden
-              className={cx("absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px]", end ? "size-[22px]" : "size-[14px]")}
-              style={{ left: `calc(7px + (100% - 14px) * ${m / 100})`, borderColor: passed ? "var(--good)" : end ? "var(--ink)" : "var(--line-strong)", background: passed && !end ? "var(--good)" : "var(--surface)" }}
-            />
-          );
-        })}
-        <span
-          aria-hidden
-          className="absolute top-1/2 size-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] border-signal bg-surface shadow-[0_0_0_3px_var(--surface)]"
-          style={{ left: `calc(7px + (100% - 14px) * ${pct / 100})` }}
-        />
-      </div>
-      <div className="relative mt-1.5 h-4 text-[11px] text-ink-3" aria-hidden>
-        {marks.map((m) => (
-          <span key={m} className={cx("num absolute -translate-x-1/2 whitespace-nowrap", m === 0 && "translate-x-0", m === 100 && "-translate-x-full font-semibold text-ink")} style={{ left: `${m}%` }}>
-            {m === 0 ? "₹0" : formatLakh((goal * m) / 100)}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function pipelineStops(c: Record<string, number>) {
   const n = (...st: string[]) => st.reduce((s, x) => s + (c[x] ?? 0), 0);
   return [
@@ -763,8 +743,8 @@ function pipelineStops(c: Record<string, number>) {
 
 function TeamStat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <div className="reveal rounded-xl border border-line bg-surface p-3.5 shadow-1">
-      <p className="text-[12px] text-ink-2">{label}</p>
+    <div className="reveal panel p-3.5">
+      <p className="hud text-[10px] text-ink-2">{label}</p>
       <p className={cx("display num mt-1 text-[24px] font-bold", warn && "text-bad-text")}>{value}</p>
     </div>
   );
@@ -772,30 +752,30 @@ function TeamStat({ label, value, warn }: { label: string; value: string; warn?:
 
 function DealLanes({ deals }: { deals: DealCard[] }) {
   const [only, setOnly] = useState<string>("all");
-  const lanes = only === "all" ? LANES : LANES.filter((l) => l.stage === only);
+  const lanes = only === "all" ? LANES : LANES.filter((l) => l === only);
   return (
     <Panel
       title="Pipeline board"
       sub="Open a card to see the company's timeline"
       action={
-        <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-[13px]">
+        <label className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line-strong bg-surface px-3 text-[13px]">
           <span className="text-ink-3">Show</span>
           <select value={only} onChange={(e) => setOnly(e.target.value)} className="h-8 bg-transparent font-semibold text-ink focus:outline-none" aria-label="Filter lanes">
             <option value="all">All stages</option>
-            {LANES.map((l) => <option key={l.stage} value={l.stage}>{l.stage}</option>)}
+            {LANES.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
         </label>
       }
     >
       <div className={cx("grid gap-2.5", only === "all" ? "sm:grid-cols-2 xl:grid-cols-4" : "grid-cols-1")}>
         {lanes.map((l) => {
-          const items = deals.filter((x) => x.stage === l.stage);
+          const items = deals.filter((x) => x.stage === l);
           const sum = items.reduce((s, x) => s + x.amount, 0);
           return (
-            <section key={l.stage} aria-label={l.stage} className="min-w-0 rounded-xl border border-line bg-sunken p-2">
+            <section key={l} aria-label={l} className="min-w-0 rounded-[6px] border border-line bg-sunken p-2">
               <header className="flex items-center gap-2 px-1.5 pt-1 pb-2">
-                <span className="station" data-fill={l.stage !== "Proposal sent" && l.stage !== "Verbally agreed" ? "" : undefined} style={{ "--st": l.color } as CSSProperties} aria-hidden />
-                <h3 className="sign text-[12px]">{l.stage}</h3>
+                <Station stage={l} />
+                <h3 className="sign text-[11.5px]">{l}</h3>
                 <span className="num ml-auto text-[11px] text-ink-3">{items.length} · {formatLakh(sum)}</span>
               </header>
               <div className="grid max-h-[460px] gap-1.5 overflow-y-auto">
@@ -804,7 +784,7 @@ function DealLanes({ deals }: { deals: DealCard[] }) {
                     key={x.id}
                     href={`/companies/${x.id}`}
                     data-enter
-                    className="grid gap-1 rounded-lg border border-line bg-surface p-2.5 shadow-1 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-2"
+                    className="grid gap-1 rounded-[4px] border border-line bg-surface p-2.5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-signal hover:shadow-2"
                   >
                     <strong className="truncate text-[13px] font-semibold">{x.name}</strong>
                     <span className="flex items-center justify-between gap-2 text-[11.5px] text-ink-3">
@@ -823,5 +803,5 @@ function DealLanes({ deals }: { deals: DealCard[] }) {
   );
 }
 
-export default GlassyDashboard;
+export default MissionDashboard;
 

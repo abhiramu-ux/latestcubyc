@@ -3,7 +3,7 @@ import { getLists, getPeople, getSettings } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { computeDashboard, type DashCompany } from "@/lib/domain/dashboard";
 import { istDateOf, istTime, shortDay, todayIST } from "@/lib/domain/ist";
-import { GlassyDashboard, type DealCard } from "@/components/ui/glassy-dashboard";
+import { MissionDashboard, type DealCard } from "@/components/dashboard/MissionDashboard";
 import { LiveFeed } from "./LiveFeed";
 
 export const metadata = { title: "Dashboard" };
@@ -54,8 +54,9 @@ export default async function DashboardPage() {
     : "No updates logged yet";
 
   return (
-    <GlassyDashboard
+    <MissionDashboard
       data={d}
+      orbit={rows.map((c) => ({ id: c.id, name: c.name, stage: c.stage, amount: (c.agreed_cash ?? 0) + (c.agreed_inkind ?? 0) || (c.quoted_cash ?? 0) + (c.quoted_inkind ?? 0) }))}
       deals={deals}
       stageCounts={stageCounts}
       today={today}
