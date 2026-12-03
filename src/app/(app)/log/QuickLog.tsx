@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2, Check, Mail, MessageCircle, Phone, Plus, Users, X } from "lucide-react";
 import { cx } from "@/components/ui";
 import type { SearchHit } from "@/app/api/search/route";
@@ -52,7 +51,6 @@ export function QuickLog({
   retryDays: number;
   callsToday: number;
 }) {
-  const router = useRouter();
   const companyRef = useRef<HTMLInputElement>(null);
   const [p, setP] = useState<Picked>(EMPTY);
   const [phone, setPhone] = useState("");
@@ -72,9 +70,10 @@ export function QuickLog({
   const [openList, setOpenList] = useState(false);
   const [err, setErr] = useState<{ text: string; field?: string } | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
-  const [done, setDone] = useState<{ text: string; companyId: string; n: number } | null>(null);
+  const [done, setDone] = useState<{ text: string; companyId?: string; saving?: boolean } | null>(null);
   const [count, setCount] = useState(callsToday);
-  const [pending, start] = useTransition();
+  const [saving, setSaving] = useState(0); // saves still on their way to the server
+  const saveId = useRef(0);
 
   const outcome = outcomes.find((o) => o.key === outcomeKey);
   const auto = useMemo(
@@ -128,36 +127,64 @@ export function QuickLog({
     companyRef.current?.focus();
   }
 
+  /**
+   * Optimistic: the form clears at once so the next call can start, and the save runs in the background.
+   * If the server refuses it, the entry comes back into the form with the reason.
+   */
   function save(confirmDoNotPitch = false) {
     setErr(null);
     if (!outcome) return setErr({ text: "Pick what happened on the call.", field: "outcome" });
-    start(async () => {
-      const r = await quickLog(
-        { companyId: p.companyId, companyName: p.companyName, contactId: p.contactId, personName: p.personName, title, phone, email, confirmDoNotPitch },
-        {
-          kind,
-          outcomeKey,
-          notes,
-          followUpOn: gap ?? null,
-          pickedDate: chosen ?? null,
-          quotedCash: outcome.needs_amount && cash ? Number(cash.replace(/\D/g, "")) : undefined,
-          quotedInkind: outcome.needs_amount && inkind ? Number(inkind.replace(/\D/g, "")) : undefined,
-          tier: tier || null,
-          declineReason: outcome.needs_reason ? reason : null,
-          retryNextYear: retry,
-        },
-      );
-      if (!r.ok) {
-        if (r.confirm) return setConfirm(r.confirm);
-        return setErr({ text: r.error, field: r.field });
-      }
-      const who = p.personName || "Contact";
-      const added = r.created.length ? ` · added ${r.created.map((c) => (c === "company" ? "the company" : "the person")).join(" and ")}` : "";
-      setCount((c) => c + (kind === "call" ? 1 : 0));
-      setDone({ text: `${who}, ${p.companyName}: ${r.message.replace(/^Logged( · )?/, "")}${added}`, companyId: r.companyId, n: count + 1 });
-      reset();
-      setTimeout(() => router.refresh(), 0);
-    });
+    const snap = { p, phone, email, title, more, kind, outcomeKey, gap, notes, cash, inkind, tier, reason, retry };
+    const isCall = kind === "call";
+    const who = p.personName || "Contact";
+    const company = p.companyName;
+    const id = ++saveId.current;
+
+    const call = quickLog(
+      { companyId: p.companyId, companyName: p.companyName, contactId: p.contactId, personName: p.personName, title, phone, email, confirmDoNotPitch },
+      {
+        kind,
+        outcomeKey,
+        notes,
+        followUpOn: gap ?? null,
+        pickedDate: chosen ?? null,
+        quotedCash: outcome.needs_amount && cash ? Number(cash.replace(/\D/g, "")) : undefined,
+        quotedInkind: outcome.needs_amount && inkind ? Number(inkind.replace(/\D/g, "")) : undefined,
+        tier: tier || null,
+        declineReason: outcome.needs_reason ? reason : null,
+        retryNextYear: retry,
+      },
+    );
+
+    if (isCall) setCount((c) => c + 1);
+    setDone({ text: `${who}, ${company}`, saving: true });
+    setSaving((n) => n + 1);
+    reset();
+
+    const putBack = () => {
+      if (isCall) setCount((c) => c - 1);
+      setP(snap.p); setPhone(snap.phone); setEmail(snap.email); setTitle(snap.title); setMore(snap.more);
+      setKind(snap.kind); setOutcomeKey(snap.outcomeKey); setGap(snap.gap); setNotes(snap.notes);
+      setCash(snap.cash); setInkind(snap.inkind); setTier(snap.tier); setReason(snap.reason); setRetry(snap.retry);
+      setDone(null);
+    };
+
+    call
+      .then((r) => {
+        if (!r.ok) {
+          putBack();
+          if (r.confirm) return setConfirm(r.confirm);
+          return setErr({ text: r.error, field: r.field });
+        }
+        const added = r.created.length ? ` · added ${r.created.map((c) => (c === "company" ? "the company" : "the person")).join(" and ")}` : "";
+        // a later save may already own the banner; only update it if this is still the latest
+        if (id === saveId.current) setDone({ text: `${who}, ${company}: ${r.message.replace(/^Logged( · )?/, "")}${added}`, companyId: r.companyId });
+      })
+      .catch(() => {
+        putBack();
+        setErr({ text: "Couldn't save that call. Check your connection and press Save again." });
+      })
+      .finally(() => setSaving((n) => n - 1));
   }
 
   return (
@@ -184,8 +211,8 @@ export function QuickLog({
             <span className="flex items-start gap-2">
               <Check className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
-                Saved. {done.text}.{" "}
-                <Link href={`/companies/${done.companyId}`} className="font-medium text-ink underline">Open company</Link>
+                {done.saving ? <>Saving {done.text}…</> : <>Saved. {done.text}.{" "}</>}
+                {done.companyId ? <Link href={`/companies/${done.companyId}`} className="font-medium text-ink underline">Open company</Link> : null}
               </span>
             </span>
             <button type="button" onClick={() => setDone(null)} className="shrink-0 text-good-text/80 hover:text-good-text" aria-label="Dismiss">
@@ -393,8 +420,8 @@ export function QuickLog({
             {p.companyName || p.personName || notes || outcomeKey ? (
               <button type="button" onClick={reset} className="press h-10 rounded-md px-3 text-[13px] text-ink-3 hover:bg-raised hover:text-ink md:h-9">Clear</button>
             ) : null}
-            <button type="submit" disabled={pending} className="press h-10 rounded-md bg-signal px-5 text-[13.5px] font-semibold text-signal-ink hover:brightness-105 disabled:opacity-60 md:h-9">
-              {pending ? "Saving…" : "Save and next call"}
+            <button type="submit" aria-busy={saving > 0} className="press h-10 rounded-md bg-signal px-5 text-[13.5px] font-semibold text-signal-ink hover:brightness-105 md:h-9">
+              Save and next call
             </button>
           </span>
         </div>

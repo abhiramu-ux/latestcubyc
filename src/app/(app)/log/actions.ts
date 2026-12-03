@@ -36,15 +36,21 @@ export async function logInteraction(input: unknown): Promise<LogResult> {
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
   const db = await createClient();
-  const [settings, lists] = await Promise.all([getSettings(), getLists()]);
   const today = todayIST();
 
-  const { data: company } = await db.from("companies").select("*").eq("id", v.companyId).single();
+  // independent reads run together: settings, lists, the company, and the claim on the contact
+  // (calls and outcomes need the contact to be yours; an unclaimed one is claimed on the spot)
+  const claiming = !!v.contactId && v.kind !== "note";
+  const [settings, lists, { data: company }, claimRes] = await Promise.all([
+    getSettings(),
+    getLists(),
+    db.from("companies").select("*").eq("id", v.companyId).single(),
+    claiming ? db.rpc("claim_contact", { p_contact: v.contactId }) : Promise.resolve(null),
+  ]);
   if (!company) return { ok: false, error: "Company not found." };
 
-  // calls and outcomes need the contact to be yours; an unclaimed one is claimed on the spot
-  if (v.contactId && v.kind !== "note") {
-    const { data: claim, error } = await db.rpc("claim_contact", { p_contact: v.contactId });
+  if (claiming && claimRes) {
+    const { data: claim, error } = claimRes;
     if (error) return { ok: false, error: error.message };
     if (!claim.ok && me.role !== "admin") {
       return { ok: false, error: `${claim.holder} is in touch with this person. Add a note instead, or ask them.`, holder: claim.holder };
@@ -82,22 +88,22 @@ export async function logInteraction(input: unknown): Promise<LogResult> {
     patch.decline_reason = v.declineReason;
     patch.retry_next_year = !!v.retryNextYear;
   }
+  // contact (reminder and activity) and company (stage and amounts) update together
+  const contactUpdate = claiming
+    ? db
+        .from("contacts")
+        .update({ next_follow_up: followUp, last_activity_at: new Date().toISOString(), stale_warned_at: null })
+        .eq("id", v.contactId!)
+        .then(() => undefined)
+    : Promise.resolve();
   if (Object.keys(patch).length) {
-    const { data: upd } = await db.from("companies").update(patch).eq("id", company.id).select("id");
+    const [{ data: upd }] = await Promise.all([db.from("companies").update(patch).eq("id", company.id).select("id"), contactUpdate]);
     if (!upd?.length && me.role !== "admin") {
       // the member logged on a contact but isn't allowed to edit the company (shouldn't happen after claiming)
       return { ok: true, message: "Logged. The company stage needs someone working it to update." };
     }
     if (outcome?.needs_amount) await refreshApproval(company.id);
-  }
-
-  // contact: reminder and activity
-  if (v.contactId && v.kind !== "note") {
-    await db
-      .from("contacts")
-      .update({ next_follow_up: followUp, last_activity_at: new Date().toISOString(), stale_warned_at: null })
-      .eq("id", v.contactId);
-  }
+  } else await contactUpdate;
 
   revalidatePath(`/companies/${company.id}`);
   revalidatePath("/");
