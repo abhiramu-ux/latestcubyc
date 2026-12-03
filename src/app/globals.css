@@ -252,26 +252,6 @@ body {
   }
 }
 
-h1, h2, .display {
-  font-family: var(--font-display), var(--font-body), sans-serif;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
-}
-
-/* HUD signage: names a thing (a stage, a section, a readout). Never a kicker above a title. */
-.sign, .hud {
-  font-family: var(--font-display), var(--font-body), sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-weight: 600;
-}
-.hud { letter-spacing: 0.18em; font-size: 11.5px; }
-
-.num {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-
 ::selection { background: var(--signal); color: var(--signal-ink); }
 input, textarea { caret-color: var(--signal); }
 a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
@@ -293,6 +273,28 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
 :root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(0.4); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(0.4); }
+}
+
+/* component classes live in a layer so Tailwind utilities can still override them */
+@layer components {
+h1, h2, .display {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+/* HUD signage: names a thing (a stage, a section, a readout). Never a kicker above a title. */
+.sign, .hud {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+}
+.hud { letter-spacing: 0.18em; font-size: 11.5px; }
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -365,6 +367,8 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
   clip-path: none;
   border-radius: 2px;
   transform: rotate(45deg) scale(0.8);
+}
+
 }
 
 /* ---------- signature motion ---------- */
