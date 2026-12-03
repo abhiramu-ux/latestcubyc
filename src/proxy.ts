@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/login", "/api/feed", "/api/cron"];
+// the share-card image must load for link-preview crawlers, which are never signed in
+const PUBLIC = ["/login", "/api/feed", "/api/cron", "/opengraph-image"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
