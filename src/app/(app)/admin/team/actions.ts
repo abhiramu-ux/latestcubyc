@@ -13,11 +13,44 @@ function fail(e: unknown): TeamResult {
   return { ok: false, error: e instanceof Error ? e.message : String(e) };
 }
 
+/** Finds the sign-in that already holds this email, whether or not it still has a profile. */
+async function authIdByEmail(db: ReturnType<typeof adminClient>, email: string): Promise<string | null> {
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return null;
+    const hit = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (hit) return hit.id;
+    if (data.users.length < 1000) return null;
+  }
+  return null;
+}
+
+/**
+ * The email already has a sign-in. If that person was removed (or their profile was deleted by hand),
+ * bring the same login back with the new name, details and password, so a mistake can simply be redone.
+ * Someone still active is never overwritten.
+ */
+async function reuseLogin(db: ReturnType<typeof adminClient>, v: z.infer<typeof newMemberSchema>): Promise<string | null> {
+  const { data: prof } = await db.from("profiles").select("id,active").eq("email", v.email).maybeSingle();
+  if (prof?.active) return "Someone with this email already has a login. Use Edit or Reset password on their row instead.";
+  const id = prof?.id ?? (await authIdByEmail(db, v.email));
+  if (!id) return "This email is already registered, but its login couldn't be found. Check Supabase → Authentication → Users.";
+  const { error: ae } = await db.auth.admin.updateUserById(id, { password: v.password, ban_duration: "none", email_confirm: true });
+  if (ae) return ae.message;
+  const { error: pe } = await db.from("profiles").upsert({
+    id, full_name: v.fullName, email: v.email, phone: v.phone || null, role: v.role, role_group: v.roleGroup || null, active: true,
+  });
+  return pe ? pe.message : null;
+}
+
 /** Creates the sign-in and the profile; undoes the sign-in if the profile can't be saved. */
 async function createOne(v: z.infer<typeof newMemberSchema>): Promise<string | null> {
   const db = adminClient();
   const { data, error } = await db.auth.admin.createUser({ email: v.email, password: v.password, email_confirm: true });
-  if (error) return error.message.includes("already") ? "Someone with this email already exists." : error.message;
+  if (error) {
+    const taken = error.code === "email_exists" || /already/i.test(error.message);
+    return taken ? reuseLogin(db, v) : error.message;
+  }
   const { error: pe } = await db.from("profiles").insert({
     id: data.user.id, full_name: v.fullName, email: v.email, phone: v.phone || null, role: v.role, role_group: v.roleGroup || null,
   });
