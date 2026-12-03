@@ -49,7 +49,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
       {/* desktop console rail: void in both themes, a gold hairline at its edge */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-rail-line bg-rail text-rail-ink lg:flex">
         <div className="flex h-[68px] items-center px-5">
-          <Link href={home} className="flex items-center gap-3 rounded-[3px]">
+          <Link prefetch href={home} className="flex items-center gap-3 rounded-[3px]">
             <span data-nav-mark className="text-rail-ink">
               <CubeMark size={32} />
             </span>
@@ -64,7 +64,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
         </div>
         {staff ? (
           <div className="px-4 pt-3">
-            <Link
+            <Link prefetch
               href="/log"
               className="press chamfer-sm display flex h-10 items-center justify-center gap-2 text-[13px] font-bold tracking-[0.12em] text-signal-ink uppercase [--edge:var(--signal)] [--fill:var(--signal)] hover:[--edge:var(--champagne)] hover:[--fill:var(--champagne)]"
             >
@@ -80,7 +80,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
               const on = active(path, i.href);
               return (
                 <li key={i.href}>
-                  <Link
+                  <Link prefetch
                     href={i.href}
                     aria-current={on ? "page" : undefined}
                     className={cx(
@@ -123,7 +123,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
 
       {/* phone and tablet top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-paper/95 px-3 lg:hidden">
-        <Link href={home} className="flex shrink-0 items-center gap-1.5 rounded-[3px] pr-1 text-ink" aria-label="CUBYC home">
+        <Link prefetch href={home} className="flex shrink-0 items-center gap-1.5 rounded-[3px] pr-1 text-ink" aria-label="CUBYC home">
           <CubeMark size={28} />
         </Link>
         <div className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
         <div className="flex h-16 items-stretch">
           {items.slice(0, 2).map((i) => <TabLink key={i.href} item={i} on={active(path, i.href)} />)}
           {staff ? (
-            <Link href="/log" className="relative flex flex-1 items-start justify-center" aria-label="Log a call">
+            <Link prefetch href="/log" className="relative flex flex-1 items-start justify-center" aria-label="Log a call">
               <span className="press hex -mt-4 grid h-[62px] w-[54px] place-items-center bg-signal text-signal-ink" style={{ filter: "drop-shadow(0 6px 14px rgba(233, 194, 122, 0.28))" }}>
                 <span className="flex flex-col items-center gap-0.5">
                   <Phone className="size-[18px]" aria-hidden />
@@ -150,7 +150,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
             </Link>
           ) : null}
           {staff ? items.slice(2, 3).map((i) => <TabLink key={i.href} item={i} on={active(path, i.href)} />) : null}
-          <Link
+          <Link prefetch
             href="/me"
             aria-current={active(path, "/me") ? "page" : undefined}
             className={cx("relative flex flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-medium", active(path, "/me") ? "text-ink" : "text-ink-3")}
@@ -172,7 +172,7 @@ function TabMark() {
 function TabLink({ item, on }: { item: Item; on: boolean }) {
   const Icon = item.icon;
   return (
-    <Link
+    <Link prefetch
       href={item.href}
       aria-current={on ? "page" : undefined}
       className={cx("relative flex flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-medium", on ? "text-ink" : "text-ink-3")}
