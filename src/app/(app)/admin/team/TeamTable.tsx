@@ -1,14 +1,15 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Badge, Button, Card, Field, Input, Notice, Select, cx } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, Notice, Select, Textarea, cx } from "@/components/ui";
 import { Sheet } from "@/components/Sheet";
 import { CopyButton } from "@/components/CopyButton";
-import { ROLE_GROUPS, suggestPassword } from "@/lib/domain/team";
+import { ROLE_GROUPS, parseBulk, suggestPassword } from "@/lib/domain/team";
 import { daysBetween, shortDay } from "@/lib/domain/ist";
 import type { Profile } from "@/lib/types";
-import { createMember, removeMember, resetPassword, restoreMember, updateMember, type TeamResult } from "./actions";
+import { createMember, createMembers, removeMember, resetPassword, restoreMember, updateMember, type BulkResult, type TeamResult } from "./actions";
+import { CredList } from "./CredList";
 
-type Mode = { kind: "add" } | { kind: "edit"; p: Profile } | { kind: "reset"; p: Profile } | { kind: "remove"; p: Profile } | null;
+type Mode = { kind: "add" } | { kind: "bulk" } | { kind: "edit"; p: Profile } | { kind: "reset"; p: Profile } | { kind: "remove"; p: Profile } | null;
 
 export function TeamTable({
   people,
@@ -39,7 +40,8 @@ export function TeamTable({
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
+      <div className="mb-3 flex justify-end gap-2">
+        <Button onClick={() => setMode({ kind: "bulk" })}>Add many</Button>
         <Button variant="primary" onClick={() => setMode({ kind: "add" })}>Add person</Button>
       </div>
       <Card className="overflow-hidden">
@@ -103,6 +105,10 @@ export function TeamTable({
         ) : null}
       </Sheet>
 
+      <Sheet open={mode?.kind === "bulk"} onClose={close} title="Add many people" wide>
+        {mode?.kind === "bulk" ? <BulkForm onDone={close} /> : null}
+      </Sheet>
+
       <Sheet open={mode?.kind === "reset"} onClose={close} title="Reset password">
         {mode?.kind === "reset" ? (
           <ResetForm p={mode.p} pending={pending} result={result} onSubmit={(pw) => run(() => resetPassword(mode.p.id, pw))} onDone={close} />
@@ -132,7 +138,9 @@ function Outcome({ result, onDone }: { result: TeamResult | null; onDone: () => 
   return (
     <div className="flex flex-col gap-3">
       <Notice tone="good">{result.message}</Notice>
-      {result.password ? (
+      {result.cred ? (
+        <CredList list={[result.cred]} />
+      ) : result.password ? (
         <div className="flex items-center justify-between gap-2 rounded-md border border-line bg-sunken px-3 py-2">
           <span className="num text-sm">{result.password}</span>
           <CopyButton text={result.password} label="Copy password" />
@@ -185,7 +193,7 @@ function PersonForm({
         </Field>
       </div>
       {!person ? (
-        <Field label="Starting password" hint="They can change it after signing in. You'll see it again after saving.">
+        <Field label="Starting password" hint="You'll see it again after saving, with a login card and spreadsheet to send them.">
           <Input name="password" defaultValue={pw} required minLength={8} className="num" />
         </Field>
       ) : null}
@@ -231,5 +239,83 @@ function RemoveForm({ p, n, staff, pending, result, onSubmit, onDone }: {
       {result && !result.ok ? <Notice tone="bad">{result.error}</Notice> : null}
       <Button variant="danger" disabled={pending} onClick={() => onSubmit(to || null)}>{pending ? "Removing…" : `Remove ${p.full_name}`}</Button>
     </div>
+  );
+}
+
+function BulkForm({ onDone }: { onDone: () => void }) {
+  const [text, setText] = useState("");
+  const [role, setRole] = useState("member");
+  const [group, setGroup] = useState("");
+  const [res, setRes] = useState<BulkResult | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const { rows, errors } = parseBulk(text);
+
+  if (res) {
+    return (
+      <div className="flex flex-col gap-3">
+        {res.created.length ? <Notice tone="good">{res.created.length} login{res.created.length > 1 ? "s" : ""} made. Each person has their own password.</Notice> : null}
+        {res.failed.length ? (
+          <Notice tone="bad">
+            <p className="font-semibold">{res.failed.length} not made:</p>
+            <ul className="mt-1 list-disc pl-4">
+              {res.failed.map((f) => <li key={f.email}>{f.fullName} ({f.email}): {f.error}</li>)}
+            </ul>
+          </Notice>
+        ) : null}
+        {res.created.length ? <CredList list={res.created} /> : null}
+        <Button onClick={onDone}>Done</Button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setErr(null);
+        start(async () => {
+          const r = await createMembers(rows, role, group);
+          if ("error" in r) setErr(r.error);
+          else setRes(r);
+        });
+      }}
+    >
+      <Field label="People, one per line" hint="Name, email, phone (phone is optional). Paste rows straight from Excel or Google Sheets. A password is made for each person.">
+        <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} required className="num text-[13px]" />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Access for all of them">
+          <Select value={role} onChange={(e) => setRole(e.target.value)}>
+            <option value="member">Team member</option>
+            <option value="admin">Admin</option>
+            <option value="faculty">Faculty (view only)</option>
+          </Select>
+        </Field>
+        <Field label="Role group">
+          <Select value={group} onChange={(e) => setGroup(e.target.value)}>
+            <option value="">–</option>
+            {ROLE_GROUPS.map((g) => <option key={g}>{g}</option>)}
+          </Select>
+        </Field>
+      </div>
+      {text.trim() ? (
+        <p className="text-[13px] text-ink-2">
+          <span className="num font-semibold text-ink">{rows.length}</span> {rows.length === 1 ? "person" : "people"} ready
+          {errors.length ? <span className="text-bad-text"> · {errors.length} line{errors.length > 1 ? "s" : ""} skipped</span> : null}
+        </p>
+      ) : null}
+      {errors.length ? (
+        <ul className="list-disc pl-5 text-[12.5px] text-bad-text">
+          {errors.slice(0, 8).map((e) => <li key={e}>{e}</li>)}
+          {errors.length > 8 ? <li>and {errors.length - 8} more</li> : null}
+        </ul>
+      ) : null}
+      {err ? <Notice tone="bad">{err}</Notice> : null}
+      <Button variant="primary" type="submit" disabled={pending || rows.length === 0} className="mt-1">
+        {pending ? "Making logins…" : rows.length ? `Create ${rows.length} login${rows.length > 1 ? "s" : ""}` : "Create logins"}
+      </Button>
+    </form>
   );
 }

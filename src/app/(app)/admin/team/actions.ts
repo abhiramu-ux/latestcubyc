@@ -2,13 +2,30 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
-import { assertCanRemove, editMemberSchema, newMemberSchema } from "@/lib/domain/team";
+import { z } from "zod";
+import { assertCanRemove, editMemberSchema, newMemberSchema, suggestPassword } from "@/lib/domain/team";
 import type { Role } from "@/lib/types";
 
-export type TeamResult = { ok: true; message?: string; password?: string } | { ok: false; error: string };
+export type Cred = { fullName: string; email: string; password: string; phone?: string; role?: string };
+export type TeamResult = { ok: true; message?: string; password?: string; cred?: Cred } | { ok: false; error: string };
 
 function fail(e: unknown): TeamResult {
   return { ok: false, error: e instanceof Error ? e.message : String(e) };
+}
+
+/** Creates the sign-in and the profile; undoes the sign-in if the profile can't be saved. */
+async function createOne(v: z.infer<typeof newMemberSchema>): Promise<string | null> {
+  const db = adminClient();
+  const { data, error } = await db.auth.admin.createUser({ email: v.email, password: v.password, email_confirm: true });
+  if (error) return error.message.includes("already") ? "Someone with this email already exists." : error.message;
+  const { error: pe } = await db.from("profiles").insert({
+    id: data.user.id, full_name: v.fullName, email: v.email, phone: v.phone || null, role: v.role, role_group: v.roleGroup || null,
+  });
+  if (pe) {
+    await db.auth.admin.deleteUser(data.user.id);
+    return pe.message;
+  }
+  return null;
 }
 
 export async function createMember(input: unknown): Promise<TeamResult> {
@@ -16,18 +33,43 @@ export async function createMember(input: unknown): Promise<TeamResult> {
   const parsed = newMemberSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
-  const db = adminClient();
-  const { data, error } = await db.auth.admin.createUser({ email: v.email, password: v.password, email_confirm: true });
-  if (error) return { ok: false, error: error.message.includes("already") ? "Someone with this email already exists." : error.message };
-  const { error: pe } = await db.from("profiles").insert({
-    id: data.user.id, full_name: v.fullName, email: v.email, phone: v.phone || null, role: v.role, role_group: v.roleGroup || null,
-  });
-  if (pe) {
-    await db.auth.admin.deleteUser(data.user.id);
-    return fail(pe);
-  }
+  const err = await createOne(v);
+  if (err) return { ok: false, error: err };
   revalidatePath("/admin/team");
-  return { ok: true, message: `${v.fullName} can now sign in.`, password: v.password };
+  return { ok: true, message: `${v.fullName} can now sign in.`, password: v.password, cred: { fullName: v.fullName, email: v.email, password: v.password, phone: v.phone, role: v.role } };
+}
+
+export type BulkResult = {
+  created: { fullName: string; email: string; phone: string; role: string; password: string }[];
+  failed: { fullName: string; email: string; error: string }[];
+};
+
+/** Creates many logins at once, each with its own generated password, and returns them to hand out. */
+export async function createMembers(rows: unknown, role: unknown, roleGroup: unknown): Promise<BulkResult | { error: string }> {
+  await requireRole("admin");
+  const list = z.array(z.object({ fullName: z.string(), email: z.string(), phone: z.string() })).max(200).safeParse(rows);
+  if (!list.success) return { error: "That list couldn't be read. Up to 200 people at a time." };
+  const out: BulkResult = { created: [], failed: [] };
+  // a few at a time: quick, without flooding Supabase Auth
+  const queue = [...list.data];
+  const worker = async () => {
+    for (let r = queue.shift(); r; r = queue.shift()) {
+      const parsed = newMemberSchema.safeParse({ ...r, role, roleGroup, password: suggestPassword() });
+      if (!parsed.success) {
+        out.failed.push({ fullName: r.fullName, email: r.email, error: parsed.error.issues[0].message });
+        continue;
+      }
+      const v = parsed.data;
+      const err = await createOne(v);
+      if (err) out.failed.push({ fullName: v.fullName, email: v.email, error: err });
+      else out.created.push({ fullName: v.fullName, email: v.email, phone: v.phone, role: v.role, password: v.password });
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  const order = new Map(list.data.map((r, i) => [r.email.trim().toLowerCase(), i]));
+  out.created.sort((a, b) => (order.get(a.email) ?? 0) - (order.get(b.email) ?? 0));
+  if (out.created.length) revalidatePath("/admin/team");
+  return out;
 }
 
 export async function updateMember(id: string, input: unknown): Promise<TeamResult> {
@@ -54,9 +96,12 @@ export async function updateMember(id: string, input: unknown): Promise<TeamResu
 export async function resetPassword(id: string, password: string): Promise<TeamResult> {
   await requireRole("admin");
   if (password.length < 8) return { ok: false, error: "At least 8 characters" };
-  const { error } = await adminClient().auth.admin.updateUserById(id, { password });
+  const db = adminClient();
+  const { error } = await db.auth.admin.updateUserById(id, { password });
   if (error) return fail(error);
-  return { ok: true, message: "Password changed. Share it with them privately.", password };
+  const { data: p } = await db.from("profiles").select("full_name,email,phone,role").eq("id", id).maybeSingle();
+  const cred = p ? { fullName: p.full_name as string, email: p.email as string, password, phone: (p.phone as string) ?? "", role: p.role as string } : undefined;
+  return { ok: true, message: "Password changed. Share it with them privately.", password, cred };
 }
 
 export async function removeMember(id: string, reassignTo: string | null): Promise<TeamResult> {
