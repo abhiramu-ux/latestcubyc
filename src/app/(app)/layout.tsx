@@ -4,8 +4,10 @@ import { getSettings } from "@/lib/data";
 import { daysBetween, todayIST } from "@/lib/domain/ist";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const me = await requireProfile();
-  const fest = await getSettings().then((x) => x.fest_start).catch(() => "2027-02-04");
+  const [me, fest] = await Promise.all([
+    requireProfile(),
+    getSettings().then((x) => x.fest_start).catch(() => "2027-02-04"),
+  ]);
   const days = Math.max(0, daysBetween(todayIST(), fest));
   return (
     <div className="min-h-dvh pb-20 lg:pb-0 lg:pl-[244px]">

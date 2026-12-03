@@ -6,9 +6,11 @@ import type { Profile, Role } from "./types";
 
 export const getSessionProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+  // getClaims verifies the JWT locally (cached signing keys) instead of a round-trip to Supabase Auth
+  const { data } = await supabase.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return null;
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
   return (profile as Profile) ?? null;
 });
 
