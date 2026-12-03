@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { StageBadge, cx } from "@/components/ui";
 import { bucketFollowUps } from "@/lib/domain/followups";
 import { daysBetween, istDateOf, shortDay } from "@/lib/domain/ist";
@@ -110,6 +110,11 @@ function FollowRow({ r, today, last, proposal }: { r: Row; today: string; last?:
           </a>
         ) : null}
         {r.email ? <CopyButton text={r.email} label="Copy email" /> : null}
+        {last && (last.outcome_key === "not_picked" || last.outcome_key === "no_reply") ? (
+          <Link href={`/log?contact=${r.id}&kind=whatsapp&reply=1`} className="press inline-flex h-8 items-center gap-1 rounded-md border border-line-strong px-2.5 text-[12.5px] hover:bg-raised">
+            <MessageCircle className="size-3.5" aria-hidden /> Replied
+          </Link>
+        ) : null}
         <Link href={`/log?contact=${r.id}`} className="press inline-flex h-8 items-center rounded-md bg-signal px-2.5 text-[12.5px] font-semibold text-signal-ink">
           Log
         </Link>

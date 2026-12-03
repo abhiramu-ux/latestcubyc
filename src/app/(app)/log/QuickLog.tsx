@@ -66,6 +66,7 @@ export function QuickLog({
   const [tier, setTier] = useState("");
   const [reason, setReason] = useState("");
   const [retry, setRetry] = useState(false);
+  const [sentWa, setSentWa] = useState(false); // WhatsApp hook sent after a missed call
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [openList, setOpenList] = useState(false);
   const [err, setErr] = useState<{ text: string; field?: string } | null>(null);
@@ -123,6 +124,7 @@ export function QuickLog({
     setTier("");
     setReason("");
     setRetry(false);
+    setSentWa(false);
     setConfirm(null);
     companyRef.current?.focus();
   }
@@ -134,8 +136,9 @@ export function QuickLog({
   function save(confirmDoNotPitch = false) {
     setErr(null);
     if (!outcome) return setErr({ text: "Pick what happened on the call.", field: "outcome" });
-    const snap = { p, phone, email, title, more, kind, outcomeKey, gap, notes, cash, inkind, tier, reason, retry };
+    const snap = { p, phone, email, title, more, kind, outcomeKey, gap, notes, cash, inkind, tier, reason, retry, sentWa };
     const isCall = kind === "call";
+    const missed = isCall && outcome.reminder === "next_day";
     const who = p.personName || "Contact";
     const company = p.companyName;
     const id = ++saveId.current;
@@ -153,6 +156,7 @@ export function QuickLog({
         tier: tier || null,
         declineReason: outcome.needs_reason ? reason : null,
         retryNextYear: retry,
+        whatsappSent: missed && sentWa,
       },
     );
 
@@ -165,7 +169,7 @@ export function QuickLog({
       if (isCall) setCount((c) => c - 1);
       setP(snap.p); setPhone(snap.phone); setEmail(snap.email); setTitle(snap.title); setMore(snap.more);
       setKind(snap.kind); setOutcomeKey(snap.outcomeKey); setGap(snap.gap); setNotes(snap.notes);
-      setCash(snap.cash); setInkind(snap.inkind); setTier(snap.tier); setReason(snap.reason); setRetry(snap.retry);
+      setCash(snap.cash); setInkind(snap.inkind); setTier(snap.tier); setReason(snap.reason); setRetry(snap.retry); setSentWa(snap.sentWa);
       setDone(null);
     };
 
@@ -326,6 +330,14 @@ export function QuickLog({
             ))}
           </div>
         </div>
+
+        {kind === "call" && outcome?.reminder === "next_day" ? (
+          <label className="flex h-9 items-center gap-2 self-start text-[13px] text-ink-2">
+            <input type="checkbox" checked={sentWa} onChange={(e) => setSentWa(e.target.checked)} className="size-4 accent-[var(--signal)]" />
+            <MessageCircle className="size-4 text-ink-3" aria-hidden />
+            Sent them a WhatsApp message
+          </label>
+        ) : null}
 
         {outcome?.needs_amount ? (
           <div className="grid gap-2 sm:grid-cols-3">

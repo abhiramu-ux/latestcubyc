@@ -26,6 +26,8 @@ const schema = z.object({
   retryNextYear: z.boolean().optional(),
   clashReason: z.string().trim().optional().nullable(),
   followUpOn: z.string().optional().nullable(),
+  // "Not picked up" and a WhatsApp hook message sent straight after
+  whatsappSent: z.boolean().optional(),
 });
 
 export type LogResult = { ok: true; message: string } | { ok: false; error: string; holder?: string };
@@ -105,9 +107,20 @@ export async function logInteraction(input: unknown): Promise<LogResult> {
     if (outcome?.needs_amount) await refreshApproval(company.id);
   } else await contactUpdate;
 
+  // the hook message goes on the timeline as its own WhatsApp entry, keeping the call's reminder
+  const hook = v.whatsappSent && v.kind === "call" && outcome?.reminder === "next_day" && !!v.contactId;
+  if (hook) {
+    await db.from("interactions").insert({
+      season_id: company.season_id, company_id: company.id, contact_id: v.contactId, member_id: me.id,
+      kind: "whatsapp", outcome_key: lists.outcomes.some((o) => o.key === "no_reply") ? "no_reply" : null,
+      notes: "WhatsApp message sent after the missed call", stage_after: stageAfter, follow_up_on: followUp, happened_on: today,
+    });
+  }
+
   revalidatePath(`/companies/${company.id}`);
   revalidatePath("/");
   const bits = ["Logged"];
+  if (hook) bits.push("WhatsApp sent");
   if (stageAfter !== company.stage) bits.push(`${company.name} moved to ${stageAfter}`);
   if (followUp) bits.push(`follow up ${shortDay(followUp, today)}`);
   return { ok: true, message: bits.join(" · ") };

@@ -25,9 +25,12 @@ export function LogForm({
   isAdmin,
   startedWork,
   today,
+  reply = false,
 }: {
   target: LogTarget | null;
   initialKind: InteractionKind;
+  /** logging their reply to a WhatsApp message: hides the "no answer" outcomes */
+  reply?: boolean;
   outcomes: Outcome[];
   tiers: string[];
   reasons: string[];
@@ -48,6 +51,7 @@ export function LogForm({
   const blockedCall = target.contact && target.contact.holder && !target.contact.mine && !isAdmin;
   const effectiveKind: InteractionKind = blockedCall ? "note" : kind;
   const outcome = outcomes.find((o) => o.key === outcomeKey);
+  const choices = reply ? outcomes.filter((o) => o.reminder !== "next_day" && o.key !== "no_reply") : outcomes;
   const isAgree = outcome?.key === "verbal";
 
   if (done) {
@@ -92,6 +96,7 @@ export function LogForm({
             tier: g("tier") || null,
             declineReason: g("reason") || null,
             retryNextYear: fd.get("retry") === "on",
+            whatsappSent: fd.get("whatsapp") === "on",
           });
           if (r.ok) {
             setDone(r.message);
@@ -142,7 +147,7 @@ export function LogForm({
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 text-[13px] font-medium text-ink-2">What happened?</legend>
           <div className="grid gap-1.5 sm:grid-cols-2">
-            {outcomes.map((o) => (
+            {choices.map((o) => (
               <label
                 key={o.key}
                 className={cx(
@@ -196,6 +201,12 @@ export function LogForm({
             </Select>
           </Field>
         </Card>
+      ) : null}
+
+      {effectiveKind === "call" && outcome?.reminder === "next_day" && target.contact ? (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="whatsapp" className="size-4" /> Sent them a WhatsApp message
+        </label>
       ) : null}
 
       {outcome?.needs_reason ? (
