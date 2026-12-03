@@ -444,6 +444,89 @@ h1, h2, .display {
 /* the lock: the piece lights champagne for a beat */
 @keyframes piece-flash { 25% { color: var(--champagne); filter: drop-shadow(0 0 10px rgba(233, 194, 122, 0.85)); } }
 
+/* ---------- the boot sequence ---------- */
+@property --iris {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.preloader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #070914;
+  color: #f4f1ea;
+  color-scheme: dark;
+  --iris: 0%;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.5%));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.5%));
+}
+html[data-boot] .preloader { display: block; }
+html[data-boot] body { overflow: hidden; }
+.preloader[data-phase="leave"] { animation: iris-open 360ms cubic-bezier(0.7, 0, 0.2, 1) forwards; pointer-events: none; }
+@keyframes iris-open { to { --iris: 110%; opacity: 0.4; } }
+
+.preloader-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vmin, 440px);
+  height: min(74vmin, 440px);
+  translate: -50% -50%;
+  fill: none;
+  stroke: rgba(233, 194, 122, 0.32);
+  stroke-width: 0.8;
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: reticle-draw 700ms var(--ease-out) 60ms forwards;
+}
+@keyframes reticle-draw { to { stroke-dashoffset: 0; } }
+.preloader-stage { position: absolute; inset: 0; display: grid; place-items: center; }
+.preloader-stage > * { grid-area: 1 / 1; }
+.preloader-ring { width: 340px; height: 340px; }
+.preloader-cube { display: grid; place-items: center; width: 190px; height: 190px; }
+@media (max-width: 480px) {
+  .preloader-ring { transform: scale(0.8); }
+  .preloader-cube { transform: scale(0.85); }
+}
+.preloader-readout {
+  --edge: rgba(233, 194, 122, 0.28);
+  --fill: rgba(7, 9, 20, 0.78);
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: 244px;
+  padding: 12px 14px;
+  animation: rise 520ms var(--ease-out) 200ms both;
+}
+.preloader-skip {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  padding: 9px 16px;
+  font-size: 10.5px;
+  color: #f4f1ea;
+  border: 1px solid rgba(233, 194, 122, 0.35);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.preloader-skip:hover { background: rgba(233, 194, 122, 0.1); border-color: #e9c27a; }
+
+/* the ring writes itself on: outlines first, then the letters fill */
+.ring-write text {
+  stroke: currentColor;
+  stroke-width: 0.12;
+  fill-opacity: 0;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: ring-write 800ms var(--ease-out) forwards;
+}
+@keyframes ring-write {
+  60% { fill-opacity: 0; }
+  to { stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; }
+}
+
 .dock-marker { visibility: hidden; }
 .dock-marker[data-ready] {
   visibility: visible;

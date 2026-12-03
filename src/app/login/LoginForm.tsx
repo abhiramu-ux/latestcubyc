@@ -6,7 +6,16 @@ import { signIn } from "./actions";
 export function LoginForm({ removed }: { removed: boolean }) {
   const [state, action, pending] = useActionState(signIn, { error: null as string | null });
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      className="flex flex-col gap-4"
+      onSubmit={() => {
+        // play the boot sequence again once the sign-in lands
+        try {
+          sessionStorage.removeItem("cubyc-boot");
+        } catch {}
+      }}
+    >
       {removed ? <Notice tone="bad">Your access has been removed. Contact the team lead.</Notice> : null}
       <Field label="Email">
         <Input name="email" type="email" autoComplete="username" required autoFocus />

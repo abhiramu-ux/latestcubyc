@@ -38,7 +38,7 @@ void main() {
   float m = aData.w;
   vColor = m < 0.5 ? mix(gold, violet, m * 2.0 * 0.35) : mix(mix(gold, violet, 0.35), blue, (m - 0.5) * 2.0);
   float twinkle = 0.7 + 0.3 * sin(uTime * 2.3 + aData.y * 17.0);
-  vAlpha = (0.42 + 0.3 * (1.0 - r0) - 0.2 * core) * twinkle * uDim * (1.0 + uCollapse * 1.2);
+  vAlpha = (0.42 + 0.3 * (1.0 - r0) - 0.2 * core) * twinkle * uDim * (1.0 + uCollapse * 1.2) * (1.0 - 0.92 * smoothstep(0.7, 1.0, uCollapse));
 }`;
 
 const FRAG = `
