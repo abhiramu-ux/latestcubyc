@@ -37,7 +37,8 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
   const mine = cs.some((x) => x.claimed_by === me.id);
   const canEdit = me.role === "admin" || (isStaff(me) && (mine || c.lead_id === me.id || c.created_by === me.id));
   const closed = stageKind(c.stage, lists.stages) === "closed";
-  const pendingPay = Math.max(0, c.agreed_cash - c.cash_received - c.tds);
+  const committed = closed || c.stage === "Verbally agreed";
+  const pendingPay = committed ? Math.max(0, c.agreed_cash - c.cash_received - c.tds) : 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -81,7 +82,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
         <Stat label="Quoted" value={c.quoted_cash + c.quoted_inkind} sub={c.quoted_inkind ? `incl. in-kind` : undefined} />
         <Stat label="Agreed" value={c.agreed_cash + c.agreed_inkind} sub={c.agreed_cash + c.agreed_inkind ? `cash ${Math.round((c.agreed_cash / (c.agreed_cash + c.agreed_inkind)) * 100)}%` : undefined} />
         <Stat label="Cash received" value={c.cash_received} sub={c.tds ? `TDS ${c.tds.toLocaleString("en-IN")}` : undefined} />
-        <Stat label="Payment pending" value={closed ? pendingPay : 0} tone={closed && pendingPay > 0 ? "warn" : undefined} />
+        <Stat label="Payment pending" value={pendingPay} tone={pendingPay > 0 ? "warn" : undefined} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -96,7 +97,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
           <Timeline companyId={c.id} initial={(interactions ?? []) as Interaction[]} nameOf={nameOf} contacts={Object.fromEntries(cs.map((x) => [x.id, x.name]))} outcomes={Object.fromEntries(lists.outcomes.map((o) => [o.key, o.label]))} meId={me.id} isAdmin={me.role === "admin"} />
         </div>
         <div className="flex flex-col gap-5">
-          {closed || c.stage === "Verbally agreed" ? (
+          {committed ? (
             <Deliverables companyId={c.id} canEdit={isStaff(me)} />
           ) : null}
           <Research research={c.research} notes={c.notes} />

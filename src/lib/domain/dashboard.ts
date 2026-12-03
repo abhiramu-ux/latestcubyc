@@ -49,6 +49,10 @@ export function computeDashboard(input: {
   const isDead = (c: DashCompany) => stageKind(c.stage, stages) === "dead";
   const isGP = (c: DashCompany) => c.deal_type === "General Partner";
   const quoted = (c: DashCompany) => c.quoted_cash + c.quoted_inkind;
+  // what a deal is worth now: the agreed amount once there is one, else the quote
+  const value = (c: DashCompany) => c.agreed_cash + c.agreed_inkind || quoted(c);
+  // money promised: signed deals and verbal agreements, owed until paid
+  const committed = (c: DashCompany) => isClosed(c) || c.stage === "Verbally agreed";
   const V = (c: DashCompany) => (isClosed(c) ? c.agreed_cash : 0);
   const W = (c: DashCompany) => (isClosed(c) ? c.agreed_inkind : 0);
   const X = (c: DashCompany) => V(c) + W(c);
@@ -65,7 +69,7 @@ export function computeDashboard(input: {
     .sort((a, b) => a.position - b.position)
     .map((st) => {
       const cs = companies.filter((c) => c.stage === st.name);
-      return { stage: st.name, count: cs.length, quoted: sum(cs, quoted) };
+      return { stage: st.name, count: cs.length, quoted: sum(cs, value) };
     });
 
   // weekly closing (sponsorship only, dated by signing)
@@ -149,11 +153,11 @@ export function computeDashboard(input: {
     proposalsCount: companies.filter((c) => quoted(c) > 0).length,
     closed,
     dealsSigned: companies.filter(isClosed).length,
-    pending: sum(open, quoted),
-    inPlayCount: open.filter((c) => quoted(c) > 0).length,
+    pending: sum(open, value),
+    inPlayCount: open.filter((c) => value(c) > 0).length,
     moneyRaised: sum(companies, (c) => c.cash_received),
     tdsTotal: sum(companies, (c) => c.tds),
-    paymentPending: sum(companies, (c) => Math.max(0, V(c) - c.cash_received - c.tds)),
+    paymentPending: sum(companies.filter(committed), (c) => Math.max(0, c.agreed_cash - c.cash_received - c.tds)),
     cashClosed: sum(companies, V),
     inkindClosed: sum(companies, W),
     cashShare: spClosed ? sum(sponsorship, V) / spClosed : null,

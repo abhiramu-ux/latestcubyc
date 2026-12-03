@@ -69,10 +69,10 @@ describe("closed deals", () => {
     expect(d.cashClosed).toBe(1400000);
     expect(d.inkindClosed).toBe(900000);
   });
-  it("works out payment pending as closed cash minus received minus TDS", () => {
+  it("works out payment pending as agreed cash (signed or verbal) minus received minus TDS", () => {
     expect(d.moneyRaised).toBe(700000);
     expect(d.tdsTotal).toBe(14000);
-    expect(d.paymentPending).toBe(686000);
+    expect(d.paymentPending).toBe(686000 + 500000);
   });
   it("keeps general partners out of progress and the weekly numbers", () => {
     expect(d.generalPartnersClosed).toBe(300000);
@@ -83,5 +83,27 @@ describe("closed deals", () => {
   it("dates closed deals by the signing date in the daily summary", () => {
     expect(d.daily.find((r) => r.day === "2026-11-25")?.closed).toBe(2000000);
     expect(d.daily.find((r) => r.day === "2026-11-26")?.generalPartnerClosed).toBe(300000);
+  });
+});
+
+describe("verbally agreed with only an agreed amount", () => {
+  // like South Indian Bank: agreed 7L on a call, nothing quoted, not signed yet
+  const companies = [
+    co("sib", "Verbally agreed", 0, { agreed_cash: 700000 }),
+    co("n", "Negotiation", 400000),
+    co("s", "Agreement signed", 0, { agreed_cash: 300000, signed_on: "2026-11-25" }),
+  ];
+  const d = computeDashboard({ companies, settings, stages: S, reports: [], interactions: [], attendance: [], people: [], contacts: [], today: "2026-12-02" });
+  it("counts the agreed amount in the pipeline", () => {
+    expect(d.pending).toBe(1100000);
+    expect(d.inPlayCount).toBe(2);
+    expect(d.byStage.find((s) => s.stage === "Verbally agreed")).toEqual({ stage: "Verbally agreed", count: 1, quoted: 700000 });
+  });
+  it("counts verbally agreed and signed cash not yet received as payment pending", () => {
+    expect(d.paymentPending).toBe(1000000);
+  });
+  it("still does not count a verbal agreement as closed", () => {
+    expect(d.closed).toBe(300000);
+    expect(d.dealsSigned).toBe(1);
   });
 });

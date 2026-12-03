@@ -2,7 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
-import { getSettings } from "@/lib/data";
+import { getLists, getSettings } from "@/lib/data";
+import { todayIST } from "@/lib/domain/ist";
+import { stageKind } from "@/lib/domain/stages";
 import { createClient } from "@/lib/supabase/server";
 import {
   findDuplicates,
@@ -191,6 +193,14 @@ export async function updateCompany(id: string, patch: unknown): Promise<{ ok: b
   }
   if (typeof v.name === "string") v.name_norm = normalizeCompany(v.name);
   const db = await createClient();
+  // a deal moved to signed without a date would never count in the weekly numbers: date it today
+  if (typeof v.stage === "string" && !v.signed_on) {
+    const lists = await getLists();
+    if (stageKind(v.stage, lists.stages) === "closed") {
+      const { data: cur } = await db.from("companies").select("signed_on").eq("id", id).maybeSingle();
+      if (!cur?.signed_on) v.signed_on = todayIST();
+    }
+  }
   const { data, error } = await db.from("companies").update(v).eq("id", id).select("id");
   if (error) return { ok: false, error: error.message };
   if (!data?.length) return { ok: false, error: "Only people working this company can change it." };
