@@ -6,6 +6,7 @@ import type { Role } from "@/lib/types";
 import { cx } from "@/components/ui";
 import { ThemeButton, ThemeSwitch } from "@/components/ThemeToggle";
 import { signOut } from "../login/actions";
+import { CubeMark } from "@/components/brand/CubeMark";
 import { SearchBox } from "./SearchBox";
 
 type Item = { href: string; label: string; short?: string; icon: LucideIcon };
@@ -36,16 +37,6 @@ function active(path: string, href: string) {
 
 const ROLE_LABEL: Record<Role, string> = { admin: "Admin", member: "Team", faculty: "Faculty" };
 
-/** The CUBYC roundel: a station ring on a short line. */
-export function Roundel({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect x="0" y="13" width="32" height="6" rx="3" fill="var(--signal)" />
-      <circle cx="16" cy="16" r="10.5" fill="var(--rail)" stroke="currentColor" strokeWidth="5" />
-    </svg>
-  );
-}
-
 export function Nav({ role, name, daysToFest }: { role: Role; name: string; daysToFest: number }) {
   const path = usePathname();
   const items = itemsFor(role);
@@ -58,7 +49,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col bg-rail text-rail-ink lg:flex">
         <div className="flex h-16 items-center gap-2.5 px-5">
           <Link href={home} className="flex items-center gap-2.5 rounded-md">
-            <Roundel className="size-7 text-rail-ink" />
+            <span data-nav-mark className="text-rail-ink"><CubeMark size={30} /></span>
             <span className="leading-none">
               <span className="display block text-[20px] font-extrabold tracking-[0.06em]">CUBYC</span>
               <span className="mt-0.5 block text-[11.5px] font-medium text-rail-ink-2">Sponsorship desk</span>
@@ -129,7 +120,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
       {/* phone and tablet top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-paper px-3 lg:hidden">
         <Link href={home} className="flex shrink-0 items-center gap-1.5 rounded-md pr-1" aria-label="CUBYC home">
-          <Roundel className="size-7 text-ink [--rail:var(--paper)]" />
+          <CubeMark size={26} className="text-ink" />
         </Link>
         <div className="min-w-0 flex-1">
           <SearchBox />

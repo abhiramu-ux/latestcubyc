@@ -400,6 +400,46 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
 @keyframes ring-spin { to { transform: rotate(360deg); } }
 .ring-spin { animation: ring-spin 90s linear infinite; transform-origin: 50% 50%; }
 
+/* ---------- the cube in 3D ---------- */
+.cube3d {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  width: var(--s);
+  height: var(--s);
+  perspective: calc(var(--s) * 6);
+  color: var(--rail-ink);
+}
+.cube3d-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  /* isometric: the front corner faces us, lid on top */
+  transform: scale(0.62) rotateX(calc(-35.264deg + var(--tilt-x))) rotateY(calc(-45deg + var(--tilt-y)));
+  transition: transform 600ms var(--ease-out);
+}
+.cube3d-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.cube3d-left { transform: translateZ(calc(var(--s) / 2)); }
+.cube3d-right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.cube3d-top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)) rotateZ(-90deg); }
+.cube-piece { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.cube-assemble {
+  animation: cube-in 560ms var(--ease-spring) both, piece-flash 460ms ease-out both;
+  animation-delay: var(--delay), calc(var(--delay) + 480ms);
+}
+@keyframes cube-in {
+  from { transform: var(--from); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+/* the lock: the piece lights champagne for a beat */
+@keyframes piece-flash { 25% { color: var(--champagne); filter: drop-shadow(0 0 10px rgba(233, 194, 122, 0.85)); } }
+
 .dock-marker { visibility: hidden; }
 .dock-marker[data-ready] {
   visibility: visible;

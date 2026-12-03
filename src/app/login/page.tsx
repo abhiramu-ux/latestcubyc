@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/auth";
 import { daysBetween, todayIST } from "@/lib/domain/ist";
 import { ThemeButton } from "@/components/ThemeToggle";
-import { Roundel } from "../(app)/Nav";
+import { CubeMark } from "@/components/brand/CubeMark";
 import { LoginForm } from "./LoginForm";
 import { LineDiagram } from "./LineDiagram";
 
@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         style={{ backgroundImage: "linear-gradient(var(--rail-line) 1px, transparent 1px), linear-gradient(90deg, var(--rail-line) 1px, transparent 1px)", backgroundSize: "64px 64px", backgroundPosition: "-1px -1px" }}
       >
         <div className="flex items-center gap-2.5 px-10 pt-9">
-          <Roundel className="size-8 text-rail-ink" />
+          <CubeMark size={32} className="text-rail-ink" />
           <span className="display text-[22px] font-extrabold tracking-[0.06em]">CUBYC</span>
         </div>
         <div className="relative min-h-0 flex-1">
@@ -45,7 +45,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <section className="relative flex flex-col bg-paper">
         <div className="flex items-center justify-between px-5 pt-5 lg:justify-end lg:px-8">
           <span className="flex items-center gap-2 lg:hidden">
-            <Roundel className="size-7 text-ink [--rail:var(--paper)]" />
+            <CubeMark size={28} className="text-ink" />
             <span className="display text-[18px] font-extrabold tracking-[0.06em]">CUBYC</span>
           </span>
           <ThemeButton />
