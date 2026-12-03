@@ -1,0 +1,871 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T04:03:00.149Z",
+  "title": "Design System: CUBYC Sponsorship Desk",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Porcelain",
+        "canonical": "#f3f4f7",
+        "dark": "#060a17",
+        "cssVar": "--paper",
+        "tonalRamp": [
+          "#23252a",
+          "#393e4c",
+          "#4c5571",
+          "#626e93",
+          "#858fad",
+          "#a9b0c6",
+          "#d0d3dc",
+          "#f1f2f3"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Enamel White",
+        "canonical": "#ffffff",
+        "dark": "#0d1529",
+        "cssVar": "--surface",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken",
+        "canonical": "#eceef3",
+        "dark": "#0a1123",
+        "cssVar": "--sunken",
+        "tonalRamp": [
+          "#23252a",
+          "#383e4d",
+          "#4a5573",
+          "#5f6f96",
+          "#828fb0",
+          "#a7b1c8",
+          "#d0d3dd",
+          "#f1f2f3"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#e4e7ee",
+        "dark": "#16203b",
+        "cssVar": "--raised",
+        "tonalRamp": [
+          "#23252a",
+          "#383e4d",
+          "#495673",
+          "#5f6f96",
+          "#8290b0",
+          "#a7b1c8",
+          "#d0d4dd",
+          "#f1f2f3"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e0e3ea",
+        "dark": "#1c2743",
+        "cssVar": "--line",
+        "tonalRamp": [
+          "#232529",
+          "#393f4b",
+          "#4d5770",
+          "#637192",
+          "#8591ad",
+          "#aab2c5",
+          "#d1d4dc",
+          "#f1f2f3"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#c7ccd8",
+        "dark": "#2b3858",
+        "cssVar": "--line-strong",
+        "tonalRamp": [
+          "#232529",
+          "#3a3f4b",
+          "#4e586f",
+          "#647190",
+          "#8791ab",
+          "#abb2c4",
+          "#d1d4db",
+          "#f1f2f3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#0b1430",
+        "dark": "#eef1f8",
+        "cssVar": "--ink",
+        "tonalRamp": [
+          "#1c2130",
+          "#25335f",
+          "#254198",
+          "#2e53c7",
+          "#5978d9",
+          "#8ba1e4",
+          "#c4cde8",
+          "#eff1f6"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#39435e",
+        "dark": "#b6bed2",
+        "cssVar": "--ink-2",
+        "tonalRamp": [
+          "#22242a",
+          "#373d4e",
+          "#485475",
+          "#5c6d98",
+          "#808eb2",
+          "#a6b0c9",
+          "#cfd3dd",
+          "#f1f2f4"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#5f6983",
+        "dark": "#8b95ae",
+        "cssVar": "--ink-3",
+        "tonalRamp": [
+          "#242529",
+          "#3b3f4a",
+          "#50586d",
+          "#67728e",
+          "#8992a9",
+          "#acb3c3",
+          "#d2d4db",
+          "#f1f2f3"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Midnight Rail",
+        "canonical": "#0b1430",
+        "dark": "#0b1430",
+        "cssVar": "--rail",
+        "tonalRamp": [
+          "#1c2130",
+          "#25335f",
+          "#254198",
+          "#2e53c7",
+          "#5978d9",
+          "#8ba1e4",
+          "#c4cde8",
+          "#eff1f6"
+        ]
+      },
+      "rail-2": {
+        "role": "neutral",
+        "displayName": "Rail Active Row",
+        "canonical": "#16224a",
+        "dark": "#16224a",
+        "cssVar": "--rail-2",
+        "tonalRamp": [
+          "#1d222f",
+          "#29355b",
+          "#2d4490",
+          "#3857bd",
+          "#627bd0",
+          "#91a3de",
+          "#c7cee6",
+          "#eff1f5"
+        ]
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "#eef1f8",
+        "dark": "#eef1f8",
+        "cssVar": "--rail-ink",
+        "tonalRamp": [
+          "#1f242d",
+          "#2f3b56",
+          "#384f85",
+          "#4766ad",
+          "#6e88c4",
+          "#9aacd5",
+          "#cad1e2",
+          "#f0f1f5"
+        ]
+      },
+      "rail-ink-2": {
+        "role": "neutral",
+        "displayName": "Rail Ink 2",
+        "canonical": "#a9b3cc",
+        "dark": "#98a3bf",
+        "cssVar": "--rail-ink-2",
+        "tonalRamp": [
+          "#22242a",
+          "#363d4e",
+          "#475476",
+          "#5b6d9a",
+          "#7f8eb3",
+          "#a5b0ca",
+          "#cfd3dd",
+          "#f1f2f4"
+        ]
+      },
+      "rail-line": {
+        "role": "neutral",
+        "displayName": "Rail Line",
+        "canonical": "#24315a",
+        "dark": "#24315a",
+        "cssVar": "--rail-line",
+        "tonalRamp": [
+          "#1f232d",
+          "#2e3856",
+          "#374a86",
+          "#465faf",
+          "#6d82c5",
+          "#99a8d6",
+          "#cad0e2",
+          "#f0f1f5"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal Scarlet",
+        "canonical": "#d42a21",
+        "dark": "#ff4b40",
+        "cssVar": "--signal",
+        "tonalRamp": [
+          "#321c1a",
+          "#642420",
+          "#a2221b",
+          "#d42a21",
+          "#e4564e",
+          "#ec8983",
+          "#ebc3c1",
+          "#f6efee"
+        ]
+      },
+      "signal-ink": {
+        "role": "primary",
+        "displayName": "Signal Ink",
+        "canonical": "#ffffff",
+        "dark": "#ffffff",
+        "cssVar": "--signal-ink",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "signal-text": {
+        "role": "primary",
+        "displayName": "Signal Text",
+        "canonical": "#c2241c",
+        "dark": "#ff6e65",
+        "cssVar": "--signal-text",
+        "tonalRamp": [
+          "#321b1a",
+          "#652320",
+          "#a3201a",
+          "#d6281f",
+          "#e5544d",
+          "#ed8782",
+          "#ecc3c1",
+          "#f6efee"
+        ]
+      },
+      "signal-soft": {
+        "role": "primary",
+        "displayName": "Signal Soft",
+        "canonical": "rgba(212, 42, 33, 0.08)",
+        "dark": "rgba(255, 75, 64, 0.13)",
+        "cssVar": "--signal-soft"
+      },
+      "cobalt": {
+        "role": "secondary",
+        "displayName": "Cobalt Line",
+        "canonical": "#1f4fd8",
+        "dark": "#5b8cff",
+        "cssVar": "--cobalt",
+        "tonalRamp": [
+          "#1a2032",
+          "#203265",
+          "#193da3",
+          "#1f4ed6",
+          "#4d74e5",
+          "#829eed",
+          "#c1ccec",
+          "#eef0f6"
+        ]
+      },
+      "cobalt-text": {
+        "role": "secondary",
+        "displayName": "Cobalt Text",
+        "canonical": "#1c46c2",
+        "dark": "#84a8ff",
+        "cssVar": "--cobalt-text",
+        "tonalRamp": [
+          "#1a2032",
+          "#203165",
+          "#1a3ca3",
+          "#1f4dd6",
+          "#4d73e5",
+          "#829ded",
+          "#c1ccec",
+          "#eef0f6"
+        ]
+      },
+      "cobalt-soft": {
+        "role": "secondary",
+        "displayName": "Cobalt Soft",
+        "canonical": "rgba(31, 79, 216, 0.09)",
+        "dark": "rgba(91, 140, 255, 0.14)",
+        "cssVar": "--cobalt-soft"
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Amber Line",
+        "canonical": "#f2a900",
+        "dark": "#ffc21a",
+        "cssVar": "--amber",
+        "tonalRamp": [
+          "#372d16",
+          "#715514",
+          "#ba8302",
+          "#f5ab00",
+          "#ffc133",
+          "#ffd470",
+          "#f3e2ba",
+          "#f8f4ed"
+        ]
+      },
+      "amber-text": {
+        "role": "secondary",
+        "displayName": "Amber Text",
+        "canonical": "#855700",
+        "dark": "#ffcc4d",
+        "cssVar": "--amber-text",
+        "tonalRamp": [
+          "#372b16",
+          "#715114",
+          "#ba7b02",
+          "#f5a000",
+          "#ffb833",
+          "#ffce70",
+          "#f3dfba",
+          "#f8f4ed"
+        ]
+      },
+      "amber-soft": {
+        "role": "secondary",
+        "displayName": "Amber Soft",
+        "canonical": "rgba(242, 169, 0, 0.14)",
+        "dark": "rgba(255, 194, 26, 0.13)",
+        "cssVar": "--amber-soft"
+      },
+      "good": {
+        "role": "tertiary",
+        "displayName": "Closing Green",
+        "canonical": "#18924a",
+        "dark": "#34c46a",
+        "cssVar": "--good",
+        "tonalRamp": [
+          "#1b3224",
+          "#21643c",
+          "#1ca052",
+          "#23d26b",
+          "#50e28c",
+          "#84ebae",
+          "#c2ebd3",
+          "#eef6f2"
+        ]
+      },
+      "good-text": {
+        "role": "tertiary",
+        "displayName": "Green Text",
+        "canonical": "#12773b",
+        "dark": "#5cd68a",
+        "cssVar": "--good-text",
+        "tonalRamp": [
+          "#1a3224",
+          "#20653c",
+          "#1ba252",
+          "#20d569",
+          "#4ee48b",
+          "#83ecae",
+          "#c1ebd2",
+          "#eef6f1"
+        ]
+      },
+      "good-soft": {
+        "role": "tertiary",
+        "displayName": "Green Soft",
+        "canonical": "rgba(24, 146, 74, 0.1)",
+        "dark": "rgba(52, 196, 106, 0.13)",
+        "cssVar": "--good-soft"
+      },
+      "grey-line": {
+        "role": "neutral",
+        "displayName": "Grey Line",
+        "canonical": "#9aa2b6",
+        "dark": "#5d6884",
+        "cssVar": "--grey-line",
+        "tonalRamp": [
+          "#242529",
+          "#3b3f4a",
+          "#50586d",
+          "#67728e",
+          "#8992a9",
+          "#acb3c3",
+          "#d2d4db",
+          "#f1f2f3"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn (amber)",
+        "canonical": "#f2a900",
+        "dark": "#ffc21a",
+        "cssVar": "--warn",
+        "tonalRamp": [
+          "#372d16",
+          "#715514",
+          "#ba8302",
+          "#f5ab00",
+          "#ffc133",
+          "#ffd470",
+          "#f3e2ba",
+          "#f8f4ed"
+        ]
+      },
+      "warn-text": {
+        "role": "status",
+        "displayName": "Warn Text",
+        "canonical": "#855700",
+        "dark": "#ffcc4d",
+        "cssVar": "--warn-text",
+        "tonalRamp": [
+          "#372b16",
+          "#715114",
+          "#ba7b02",
+          "#f5a000",
+          "#ffb833",
+          "#ffce70",
+          "#f3dfba",
+          "#f8f4ed"
+        ]
+      },
+      "warn-soft": {
+        "role": "status",
+        "displayName": "Warn Soft",
+        "canonical": "rgba(242, 169, 0, 0.14)",
+        "dark": "rgba(255, 194, 26, 0.13)",
+        "cssVar": "--warn-soft"
+      },
+      "bad": {
+        "role": "status",
+        "displayName": "Bad",
+        "canonical": "#c2241c",
+        "dark": "#ff5a50",
+        "cssVar": "--bad",
+        "tonalRamp": [
+          "#321b1a",
+          "#652320",
+          "#a3201a",
+          "#d6281f",
+          "#e5544d",
+          "#ed8782",
+          "#ecc3c1",
+          "#f6efee"
+        ]
+      },
+      "bad-text": {
+        "role": "status",
+        "displayName": "Bad Text",
+        "canonical": "#b3211a",
+        "dark": "#ff7a72",
+        "cssVar": "--bad-text",
+        "tonalRamp": [
+          "#321b1a",
+          "#652320",
+          "#a3201a",
+          "#d6271f",
+          "#e5544d",
+          "#ed8782",
+          "#ecc3c1",
+          "#f6efee"
+        ]
+      },
+      "bad-soft": {
+        "role": "status",
+        "displayName": "Bad Soft",
+        "canonical": "rgba(194, 36, 28, 0.08)",
+        "dark": "rgba(255, 90, 80, 0.13)",
+        "cssVar": "--bad-soft"
+      },
+      "focus": {
+        "role": "status",
+        "displayName": "Focus",
+        "canonical": "#1f4fd8",
+        "dark": "#84a8ff",
+        "cssVar": "--focus",
+        "tonalRamp": [
+          "#1a2032",
+          "#203265",
+          "#193da3",
+          "#1f4ed6",
+          "#4d74e5",
+          "#829eed",
+          "#c1ccec",
+          "#eef0f6"
+        ]
+      }
+    },
+    "themes": {
+      "mechanism": "Light tokens on :root; dark tokens under prefers-color-scheme: dark (unless [data-theme=light]) and under :root[data-theme=dark]. A saved choice in localStorage 'theme' is applied before first paint.",
+      "themeColor": {
+        "light": "#f3f4f7",
+        "dark": "#060a17"
+      }
+    },
+    "memberLineColors": {
+      "purpose": "Nameplate colour per teammate for the season, assigned by join order.",
+      "values": [
+        "#d42a21",
+        "#1f4fd8",
+        "#18924a",
+        "#e3a008",
+        "#0d8a8a",
+        "#b23c86",
+        "#e0641b",
+        "#4a5878",
+        "#6f8a12"
+      ],
+      "darkTextOn": [
+        "#e3a008"
+      ],
+      "unassigned": "#8b95ae"
+    },
+    "stationMap": {
+      "grey": [
+        "Not contacted",
+        "Email sent",
+        "Follow-up 1",
+        "Follow-up 2",
+        "Follow-up 3",
+        "Cold (branch)"
+      ],
+      "amber": [
+        "Replied",
+        "Call or meeting scheduled (filled)"
+      ],
+      "cobalt": [
+        "Proposal sent",
+        "Negotiation (filled)"
+      ],
+      "good": [
+        "Verbally agreed",
+        "Agreement signed (filled)",
+        "Payment received (filled)"
+      ],
+      "bad": [
+        "Declined (branch)"
+      ]
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles and dashboard view titles; 30px phone, 34px desktop."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Headline money figure (40px phone, 52px desktop); 24-26px steps for figure rows, line-map counts, team stats."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Uppercase panel and section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; inputs 16px on touch, 14px from 768px."
+      },
+      "label": {
+        "displayName": "Label (signage)",
+        "purpose": "Uppercase tracked stage names, route-strip ends, line-map stops, the fest sign."
+      },
+      "field-label": {
+        "displayName": "Field Label",
+        "purpose": "Sentence-case form field labels in ink-2."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 1px 2px rgba(11, 20, 48, 0.06), 0 1px 1px rgba(11, 20, 48, 0.04)",
+        "dark": "0 1px 2px rgba(0, 0, 0, 0.4)",
+        "purpose": "Enamel lift: panels, primary and secondary buttons, selected segment."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 8px 24px -8px rgba(11, 20, 48, 0.18), 0 2px 6px rgba(11, 20, 48, 0.06)",
+        "dark": "0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4)",
+        "purpose": "Float: chart tooltips and hovered deal cards."
+      },
+      {
+        "name": "input-inset",
+        "value": "inset 0 1px 1px rgba(11, 20, 48, 0.04)",
+        "purpose": "Faint top inset on text inputs."
+      },
+      {
+        "name": "input-focus-ring",
+        "value": "0 0 0 3px var(--cobalt-soft)",
+        "purpose": "Input focus ring with cobalt border."
+      },
+      {
+        "name": "interchange-halo",
+        "value": "0 0 0 3px var(--surface), 0 0 0 4.5px <line ink>",
+        "purpose": "Current-stage interchange ring on the route strip."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Default curve for press, slides, draws and pops."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Declared for symmetric moves."
+      },
+      {
+        "name": "press",
+        "value": "transform 140ms ease-out; scale(0.97) on :active",
+        "purpose": "Press feedback on everything pressable."
+      },
+      {
+        "name": "state-colour",
+        "value": "150ms ease (200ms for theme and route segments)",
+        "purpose": "Hover washes and colour changes."
+      },
+      {
+        "name": "dock-marker",
+        "value": "220ms ease-out",
+        "purpose": "Sliding marker in the dashboard view switch."
+      },
+      {
+        "name": "route-draw",
+        "value": "scaleX 0 to 1, 900ms ease-out",
+        "purpose": "Route track draws left to right on first view."
+      },
+      {
+        "name": "station-pop",
+        "value": "scale 0.4 to 1.15 to 1, 420ms ease-out, 120ms + i*70ms delay",
+        "purpose": "Stations light in order."
+      },
+      {
+        "name": "rise",
+        "value": "translateY 10px to 0 with fade, 520ms ease-out, i*70ms stagger",
+        "purpose": "Page entrance on showcase pages."
+      },
+      {
+        "name": "reveal",
+        "value": "scroll-driven (animation-timeline: view()), entry 0% to 55%",
+        "purpose": "Scroll reveal on dashboard, login and report only; visible by default."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all transitions and animations off",
+        "purpose": "Everything at rest under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "note": "Line map turns horizontal"
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "note": "36px controls, 14px inputs, 24px gutters"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "note": "Midnight rail replaces top bar and tab bar; 40px gutters"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ],
+    "layout": {
+      "railWidth": "244px",
+      "mainMaxWidth": "1480px",
+      "topBar": "56px",
+      "tabBar": "64px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one scarlet action on a view.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Log a call</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;font:500 13.5px var(--font-body),system-ui,sans-serif;white-space:nowrap;cursor:pointer;border:1px solid transparent;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,filter 150ms ease}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ds-btn-primary{background:var(--signal);color:var(--signal-ink);font-weight:600;box-shadow:var(--shadow-1)}.ds-btn-primary:hover{filter:brightness(1.06)}.ds-btn-primary:active{filter:brightness(0.95)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button: enamel white with strong hairline.",
+      "html": "<button class=\"ds-btn2\">Export CSV</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:8px;font:500 13.5px var(--font-body),system-ui,sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);box-shadow:var(--shadow-1);cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,border-color 150ms ease}.ds-btn2:hover{border-color:var(--ink-3);background:var(--sunken)}.ds-btn2:active{transform:scale(0.97)}.ds-btn2:focus-visible{outline:2px solid var(--focus);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet action without fill.",
+      "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:8px;font:500 13.5px var(--font-body),system-ui,sans-serif;background:transparent;color:var(--ink-2);border:0;cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,color 150ms ease}.ds-btn-ghost:hover{background:var(--sunken);color:var(--ink)}.ds-btn-ghost:active{transform:scale(0.97)}.ds-btn-ghost:focus-visible{outline:2px solid var(--focus);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Field with label; cobalt focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Company name</span><input class=\"ds-input\" /></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px}.ds-field-label{font:600 13px var(--font-body),system-ui,sans-serif;color:var(--ink-2)}.ds-input{height:36px;width:100%;padding:0 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:14px var(--font-body),system-ui,sans-serif;caret-color:var(--signal);box-shadow:inset 0 1px 1px rgba(11,20,48,0.04);transition:border-color 150ms,box-shadow 150ms}.ds-input:hover{border-color:var(--ink-3)}.ds-input:focus{outline:none;border-color:var(--cobalt);box-shadow:0 0 0 3px var(--cobalt-soft)}"
+    },
+    {
+      "name": "Stage Badge",
+      "kind": "chip",
+      "refersTo": "badge-cobalt",
+      "description": "A stage reads as a station dot in its line ink plus signage.",
+      "html": "<span class=\"ds-stage\"><span class=\"ds-station\" style=\"--st:var(--cobalt)\"></span>Proposal sent</span> <span class=\"ds-stage\"><span class=\"ds-station ds-fill\" style=\"--st:var(--good)\"></span>Agreement signed</span> <span class=\"ds-stage ds-quiet\"><span class=\"ds-station ds-branch\" style=\"--st:var(--grey-line)\"></span>Cold</span>",
+      "css": ".ds-stage{display:inline-flex;align-items:center;gap:6px;margin-right:12px;color:var(--ink);font:700 11.5px var(--font-display),var(--font-body),sans-serif;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap}.ds-quiet{color:var(--ink-3)}.ds-station{display:inline-block;width:11px;height:11px;border-radius:999px;border:3px solid var(--st);background:var(--surface);box-sizing:border-box}.ds-fill{background:var(--st)}.ds-branch{border-style:dashed;border-width:2px}"
+    },
+    {
+      "name": "Tone Badge",
+      "kind": "chip",
+      "refersTo": "badge-amber",
+      "description": "Soft tint with its text shade.",
+      "html": "<span class=\"ds-badge ds-amber\">Due today</span> <span class=\"ds-badge ds-bad\">Overdue</span> <span class=\"ds-badge ds-neutral\">Unclaimed</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;border:1px solid transparent;font:600 12px/20px var(--font-body),system-ui,sans-serif;white-space:nowrap;margin-right:6px}.ds-amber{background:var(--amber-soft);color:var(--amber-text)}.ds-bad{background:var(--bad-soft);color:var(--bad-text)}.ds-neutral{background:var(--sunken);color:var(--ink-2);border-color:var(--line)}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat enamel panel with hairline edge and signage head.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Follow-ups due</h2><p>Oldest first</p></div><div class=\"ds-panel-body\">3 contacts waiting on you today.</div></section>",
+      "css": ".ds-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-1);color:var(--ink);font:14.5px/1.45 var(--font-body),system-ui,sans-serif}.ds-panel-head{padding:14px 16px 12px;border-bottom:1px solid var(--line)}.ds-panel-head h2{margin:0;font:700 15px var(--font-display),var(--font-body),sans-serif;text-transform:uppercase;letter-spacing:0.06em}.ds-panel-head p{margin:2px 0 0;font-size:13px;color:var(--ink-3)}.ds-panel-body{padding:16px}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Midnight rail with the menu drawn as one line of stations.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-cta\" href=\"#\">Log a call</a><ul><li><a class=\"ds-rail-item ds-on\" href=\"#\"><i></i>Today</a></li><li><a class=\"ds-rail-item\" href=\"#\"><i></i>Companies</a></li><li><a class=\"ds-rail-item\" href=\"#\"><i></i>Dashboard</a></li></ul></nav>",
+      "css": ".ds-rail{width:244px;padding:16px;background:var(--rail);color:var(--rail-ink);font:500 14px var(--font-body),system-ui,sans-serif}.ds-rail-cta{display:flex;align-items:center;justify-content:center;height:40px;border-radius:8px;background:var(--signal);color:var(--signal-ink);text-decoration:none;font:700 14px var(--font-display),sans-serif;text-transform:uppercase;letter-spacing:0.08em;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),filter 150ms}.ds-rail-cta:hover{filter:brightness(1.06)}.ds-rail-cta:active{transform:scale(0.97)}.ds-rail ul{list-style:none;margin:24px 0 0;padding:0;position:relative}.ds-rail ul::before{content:'';position:absolute;top:12px;bottom:12px;left:11px;width:3px;border-radius:999px;background:var(--rail-line)}.ds-rail-item{position:relative;display:flex;align-items:center;height:40px;padding:0 10px 0 30px;border-radius:8px;color:var(--rail-ink-2);text-decoration:none;transition:background-color 150ms,color 150ms}.ds-rail-item i{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:11px;height:11px;box-sizing:border-box;border-radius:999px;border:3px solid var(--rail-ink-2);background:var(--rail)}.ds-rail-item:hover{background:color-mix(in srgb,var(--rail-2) 60%,transparent);color:var(--rail-ink)}.ds-rail-item:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ds-on{background:var(--rail-2);color:var(--rail-ink)}.ds-on i{left:4px;width:15px;height:15px;border-color:var(--rail-ink)}"
+    },
+    {
+      "name": "Route Strip",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature: the deal's line with passed stations filled and the current stage as an interchange ring.",
+      "html": "<div class=\"ds-route\"><div class=\"ds-track\"><b style=\"background:var(--grey-line)\"></b><b style=\"background:var(--amber)\"></b><b style=\"background:var(--cobalt);opacity:.28\"></b><b style=\"background:var(--good);opacity:.28\"></b></div><ol><li style=\"--c:var(--grey-line)\" class=\"p\"></li><li style=\"--c:var(--amber)\" class=\"p\"></li><li style=\"--c:var(--amber)\" class=\"h\"></li><li style=\"--c:var(--cobalt)\"></li><li style=\"--c:var(--good)\"></li></ol></div>",
+      "css": ".ds-route{position:relative;height:24px;width:320px}.ds-track{position:absolute;left:6px;right:6px;top:50%;height:6px;transform:translateY(-50%);display:flex;border-radius:999px;overflow:hidden}.ds-track b{flex:1}.ds-route ol{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;margin:0;padding:0;list-style:none}.ds-route li{width:11px;height:11px;box-sizing:border-box;border-radius:999px;border:3px solid var(--c);background:var(--surface);opacity:.55}.ds-route li.p{background:var(--c);opacity:1}.ds-route li.h{width:18px;height:18px;border-width:4px;opacity:1;box-shadow:0 0 0 3px var(--surface),0 0 0 4.5px var(--c)}"
+    },
+    {
+      "name": "Member Nameplate",
+      "kind": "custom",
+      "refersTo": "badge-neutral",
+      "description": "Teammate's season line colour with initials, then first name.",
+      "html": "<span class=\"ds-plate\"><i style=\"background:#1f4fd8\">TM</i>Teammate</span> <span class=\"ds-plate\"><i style=\"background:#e3a008;color:#0b1430\">YO</i>You</span>",
+      "css": ".ds-plate{display:inline-flex;align-items:center;gap:6px;height:22px;margin-right:10px;font:600 12.5px var(--font-body),system-ui,sans-serif;color:var(--ink)}.ds-plate i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;font:normal 700 10.5px var(--font-body),sans-serif;letter-spacing:0.02em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Metro Line Diagram",
+    "overview": "Every deal rides one line. The fourteen stages are stations in order; Declined and Cold branch off the line. The team reads its progress the way Bangalore reads a metro map: a midnight enamel rail on the left, porcelain ground under the work, condensed uppercase signage for names and labels, and four line inks that each carry exactly one meaning. The interface is a working tool first. Screens are dense, figures sit in tabular columns, and the one bright scarlet is reserved for the main action and for what belongs to you.\n\nThe world holds in both light and dark. Light mode is porcelain (#f3f4f7) with white enamel panels; dark mode is deep midnight with the same four inks lit brighter. The rail stays midnight in both. Theme follows the device, and a remembered choice (match device, light, dark) is applied before first paint.\n\nDepth comes from flat enamel panels with a hairline edge and a very small lift, never from glass, glow or decorative gradients. Motion is short and physical on work screens (press scale, 150 to 220ms colour changes) and saves its one authored gesture for the line itself: the route draws, the stations pop in order.",
+    "keyCharacteristics": [
+      "Midnight enamel rail (#0b1430) in both themes; porcelain ground in light, midnight ground in dark.",
+      "Four line inks with fixed jobs: scarlet (action, yours), amber (replies, meetings), cobalt (proposals, negotiation), green (agreed, signed, paid). Grey line for outreach.",
+      "Station dots everywhere a stage appears: ring by default, filled at a terminus, dashed when off the line.",
+      "Sofia Sans Condensed signage (uppercase, tracked) over Sofia Sans text; tabular figures in every column.",
+      "Enamel-sign corners (6px, 8px, 12px), hairline rules, flat surfaces."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink, One Job Rule",
+        "body": "A line ink means its stage group everywhere: in station dots, route segments, chart series, badges. Never use cobalt for a decorative highlight or green for a non-closing success.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scarlet Is Yours Rule",
+        "body": "Signal scarlet marks the single main action and what belongs to the viewer. One scarlet action per view; everything else is secondary or ghost.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Rail Rule",
+        "body": "The rail is midnight in light and in dark. It is the fixed sign the whole system hangs from.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signage Rule",
+        "body": "Uppercase tracked condensed type is for naming a thing: a stage, a section, a stop, a sign. It labels content it sits beside; it never stacks above a page title as a decorative kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number that can sit in a column or count up uses tabular figures. Money follows Indian grouping (₹12,00,000, lakh, crore).",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Enamel Rule",
+        "body": "No glass, no glow, no backdrop blur on surfaces, no decorative gradients. If a surface needs to separate, use a tonal step or a hairline before a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** show stage as a station dot in its line ink plus uppercase signage, everywhere a stage appears.",
+      "**Do** keep one scarlet action per view; make every other button secondary or ghost.",
+      "**Do** set every column number and counter in tabular figures with Indian grouping.",
+      "**Do** keep the rail midnight (#0b1430) in both themes and test every screen in light and dark.",
+      "**Do** keep work screens instant: 140ms press scale and 150 to 220ms colour transitions with the `--ease-out` curve; reserve the line-draw and station-pop for the route strip, line map, goal line and login diagram.",
+      "**Do** limit scroll reveals to the dashboard, login and report, with content visible by default and everything at rest under reduced motion.",
+      "**Do** keep touch targets 44px tall on phone and inputs at 16px on touch screens."
+    ],
+    "donts": [
+      "**Don't** use a line ink for decoration or outside its stage meaning.",
+      "**Don't** add glass, glow, backdrop blur on surfaces, or decorative gradients; separate with tonal steps and hairlines.",
+      "**Don't** render a stage as a coloured pill badge; it is a station.",
+      "**Don't** put uppercase tracked signage above a page title as a kicker; signage names the thing beside it.",
+      "**Don't** set amber text on porcelain in the base `amber`; use `amber-text`.",
+      "**Don't** return to the near-black-with-neon look or a grey SaaS shell with KPI tiles."
+    ]
+  }
+}

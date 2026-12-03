@@ -53,7 +53,7 @@ export function LogForm({
   if (done) {
     return (
       <Card className="p-5">
-        <p className="text-[15px] font-medium text-good">{done}</p>
+        <p className="text-[15px] font-medium text-good-text">{done}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="primary" onClick={() => router.push(`/companies/${target.company.id}`)}>Open {target.company.name}</Button>
           <Button onClick={() => router.push("/log")}>Log another</Button>
@@ -111,7 +111,7 @@ export function LogForm({
           <StageBadge stage={target.company.stage} />
         </div>
         {target.contact?.phone ? (
-          <a href={`tel:${target.contact.phone.replace(/[^\d+]/g, "")}`} className="num mt-2 inline-block text-sm text-navy underline">{target.contact.phone}</a>
+          <a href={`tel:${target.contact.phone.replace(/[^\d+]/g, "")}`} className="num mt-2 inline-block text-sm text-signal-text underline">{target.contact.phone}</a>
         ) : null}
         {blockedCall ? (
           <div className="mt-3"><Notice tone="warn">{target.contact!.holder} is in touch with this person. You can add a note, and it will show on the timeline as yours.</Notice></div>
@@ -130,7 +130,7 @@ export function LogForm({
               role="radio"
               aria-checked={kind === k}
               onClick={() => setKind(k)}
-              className={cx("h-9 rounded-full border px-3.5 text-sm", kind === k ? "border-navy bg-navy text-navy-ink" : "border-line-strong bg-surface text-ink-2")}
+              className={cx("h-9 rounded-full border px-3.5 text-sm", kind === k ? "border-signal bg-signal text-signal-ink" : "border-line-strong bg-surface text-ink-2")}
             >
               {label}
             </button>
@@ -147,11 +147,11 @@ export function LogForm({
                 key={o.key}
                 className={cx(
                   "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm",
-                  outcomeKey === o.key ? "border-navy bg-navy-soft font-medium" : "border-line bg-surface",
+                  outcomeKey === o.key ? "border-signal bg-signal-soft font-medium" : "border-line bg-surface",
                 )}
               >
                 <input type="radio" name="outcome" value={o.key} checked={outcomeKey === o.key} onChange={() => setOutcomeKey(o.key)} className="sr-only" />
-                <span className={cx("size-3.5 shrink-0 rounded-full border", outcomeKey === o.key ? "border-[5px] border-navy" : "border-line-strong")} />
+                <span className={cx("size-3.5 shrink-0 rounded-full border", outcomeKey === o.key ? "border-[5px] border-signal" : "border-line-strong")} />
                 {o.label}
                 {o.target_stage ? <span className="ml-auto hidden text-[11px] text-ink-3 sm:inline">→ {o.target_stage}</span> : null}
               </label>
@@ -211,7 +211,7 @@ export function LogForm({
       ) : null}
 
       <Field label="Notes">
-        <Textarea name="notes" rows={3} placeholder={effectiveKind === "note" ? "What should the team know?" : "What did you talk about? What was promised?"} />
+        <Textarea name="notes" rows={3} />
       </Field>
 
       {!started ? <p className="text-[13px] text-ink-3">Saving will also mark you as started work for today.</p> : null}
@@ -227,7 +227,10 @@ function Picker() {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   useEffect(() => {
-    if (q.trim().length < 2) return setHits([]);
+    if (q.trim().length < 2) {
+      const t = setTimeout(() => setHits([]), 0);
+      return () => clearTimeout(t);
+    }
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
@@ -244,7 +247,7 @@ function Picker() {
         <Card>
           {hits.length === 0 ? (
             <div className="p-4 text-sm text-ink-2">
-              Not found. <Link href="/companies/new" className="font-medium text-navy underline">Add the company</Link> first.
+              Not found. <Link href="/companies/new" className="font-medium text-signal-text underline">Add the company</Link> first.
             </div>
           ) : (
             <ul>
@@ -263,7 +266,7 @@ function Picker() {
           )}
         </Card>
       ) : (
-        <p className="text-[13px] text-ink-3">Tip: open a contact from your follow-ups and tap Log, and it'll be filled in for you.</p>
+        <p className="text-[13px] text-ink-3">Tip: open a contact from your follow-ups and tap Log, and it&apos;ll be filled in for you.</p>
       )}
     </div>
   );

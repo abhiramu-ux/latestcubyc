@@ -8,9 +8,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const fest = await getSettings().then((x) => x.fest_start).catch(() => "2027-02-04");
   const days = Math.max(0, daysBetween(todayIST(), fest));
   return (
-    <div className="min-h-dvh pb-20 md:pb-0">
+    <div className="min-h-dvh pb-20 lg:pb-0 lg:pl-[244px]">
       <Nav role={me.role} name={me.full_name} daysToFest={days} />
-      <main className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-10 md:px-6 md:pt-8">{children}</main>
+      <main className="w-full max-w-[1480px] px-4 pt-5 pb-12 md:px-6 lg:px-10 lg:pt-8">{children}</main>
     </div>
   );
 }

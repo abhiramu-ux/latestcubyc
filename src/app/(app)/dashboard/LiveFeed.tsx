@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Card } from "@/components/ui";
 import { browserClient } from "@/lib/supabase/client";
 import { istDateOf, istTime, shortDay } from "@/lib/domain/ist";
 
@@ -41,17 +40,17 @@ export function LiveFeed() {
   }, []);
 
   return (
-    <Card>
-      <div className="flex items-baseline justify-between px-4 pt-4 pb-2">
-        <h2 className="text-[15px] font-semibold">Latest activity</h2>
+    <section className="panel">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <h2 className="sign text-[14px] tracking-[0.06em]">Team activity</h2>
         <span className="flex items-center gap-1.5 text-[12px] text-ink-3"><span className="size-1.5 rounded-full bg-good" />Live</span>
       </div>
       {rows.length === 0 ? (
-        <p className="px-4 pb-4 text-[13px] text-ink-3">Nothing logged yet.</p>
+        <p className="px-4 py-5 text-[13px] text-ink-3">Every call the team logs shows up here as it happens.</p>
       ) : (
-        <ul className="max-h-[420px] overflow-auto">
+        <ul className="max-h-[460px] divide-y divide-line overflow-auto">
           {rows.map((r) => (
-            <li key={r.id} className="border-t border-line px-4 py-2.5 text-[13px]">
+            <li key={r.id} className="px-4 py-2.5 text-[13px]">
               <p>
                 <span className="font-medium">{r.member?.full_name ?? "Someone"}</span>
                 <span className="text-ink-2">
@@ -62,11 +61,11 @@ export function LiveFeed() {
                 {r.outcome_key ? <span className="text-ink-2"> · {outcomes[r.outcome_key] ?? r.outcome_key}</span> : null}
               </p>
               {r.notes ? <p className="mt-0.5 line-clamp-2 text-ink-3">{r.notes}</p> : null}
-              <p className="mt-0.5 text-[11px] text-ink-3">{shortDay(istDateOf(r.created_at))} {istTime(r.created_at)}</p>
+              <p className="num mt-0.5 text-[11.5px] text-ink-3">{shortDay(istDateOf(r.created_at))} {istTime(r.created_at)}</p>
             </li>
           ))}
         </ul>
       )}
-    </Card>
+    </section>
   );
 }

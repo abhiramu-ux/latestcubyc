@@ -31,7 +31,7 @@ export function Sheet({
       className={`m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-xl border border-line bg-surface p-0 text-ink backdrop:bg-black/35 sm:m-auto sm:rounded-xl ${wide ? "sm:max-w-[720px]" : "sm:max-w-[460px]"}`}
     >
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-4 py-3">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
+        <h2 className="sign text-[14px] tracking-[0.06em]">{title}</h2>
         <button onClick={onClose} className="-mr-1 rounded px-2 py-1 text-[13px] text-ink-3 hover:text-ink" aria-label="Close">
           Close
         </button>

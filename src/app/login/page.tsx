@@ -1,16 +1,12 @@
 import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/auth";
 import { daysBetween, todayIST } from "@/lib/domain/ist";
+import { ThemeButton } from "@/components/ThemeToggle";
+import { Roundel } from "../(app)/Nav";
 import { LoginForm } from "./LoginForm";
+import { LineDiagram } from "./LineDiagram";
 
 export const metadata = { title: "Sign in" };
-
-const BANDS = [
-  { bg: "#c6ff3d", label: "SPONSORSHIP · ALL ACCESS", rot: -7, top: "7%" },
-  { bg: "#ff5fae", label: "CREW · CUBYC 2027", rot: 5, top: "24%" },
-  { bg: "#9d8cff", label: "4–5 FEB · YESHWANTHPUR", rot: -3, top: "41%" },
-  { bg: "#45e3ff", label: "FACULTY · VIEW", rot: 6, top: "57%" },
-];
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const sp = await searchParams;
@@ -20,45 +16,67 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const days = Math.max(0, daysBetween(todayIST(), "2027-02-04"));
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      {/* the wristbands: decorative, hidden from assistive tech */}
-      <div aria-hidden className="relative hidden overflow-hidden border-r border-line lg:block">
-        {BANDS.map((b) => (
-          <div
-            key={b.label}
-            className="band absolute -left-10 flex h-14 w-[125%] items-center pl-16 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)]"
-            style={{ background: b.bg, top: b.top, transform: `rotate(${b.rot}deg)` }}
-          >
-            <span className="num text-[15px] font-semibold tracking-[0.22em] whitespace-nowrap text-[#10140a]">
-              {(b.label + "   ·   ").repeat(5)}
-            </span>
-          </div>
-        ))}
-        <div className="absolute right-10 bottom-10 text-right">
-          <p className="display num text-[88px] leading-none font-extrabold text-ink">{days}</p>
-          <p className="mt-1 text-sm text-ink-2">days to CUBYC Fest 2027</p>
+    <main className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
+      {/* the network: every deal rides one line to the fest */}
+      <section
+        className="relative hidden overflow-hidden border-r border-rail-line bg-rail text-rail-ink lg:flex lg:flex-col"
+        style={{ backgroundImage: "linear-gradient(var(--rail-line) 1px, transparent 1px), linear-gradient(90deg, var(--rail-line) 1px, transparent 1px)", backgroundSize: "64px 64px", backgroundPosition: "-1px -1px" }}
+      >
+        <div className="flex items-center gap-2.5 px-10 pt-9">
+          <Roundel className="size-8 text-rail-ink" />
+          <span className="display text-[22px] font-extrabold tracking-[0.06em]">CUBYC</span>
         </div>
-      </div>
-
-      <div className="flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-[380px]">
-          <div className="mb-8">
-            <h1 className="text-[40px] leading-[0.95] font-extrabold">
-              CUBYC<br />sponsorship desk
-            </h1>
-            <p className="mt-3 text-sm text-ink-2">
-              One place for every call, claim and deal. CHRIST (Deemed to be University), Yeshwanthpur Campus.
+        <div className="relative min-h-0 flex-1">
+          <LineDiagram />
+        </div>
+        <div className="flex items-end justify-between gap-6 px-10 pb-9">
+          <p className="max-w-[34ch] text-[14px] text-rail-ink-2">
+            CHRIST (Deemed to be University), Yeshwanthpur Campus. Fest on 4–5 February 2027.
+          </p>
+          <div className="rise rounded-xl border-2 border-amber px-4 py-3 text-right" style={{ ["--i" as string]: 6 }}>
+            <p className="sign text-[11px] tracking-[0.16em] text-amber">Next stop · CUBYC Fest</p>
+            <p className="display mt-0.5 text-[56px] leading-none font-extrabold">
+              <span className="num">{days}</span> <span className="text-[22px] font-bold text-rail-ink-2">days</span>
             </p>
           </div>
-          <LoginForm removed={!!removed} />
-          <p className="mt-6 text-[13px] text-ink-3">Forgot your password? Ask your team lead to reset it.</p>
-          <div className="mt-10 lg:hidden">
-            <span className="band num inline-flex h-7 items-center rounded-l-md bg-navy pl-3 text-[11px] font-semibold tracking-[0.14em] text-navy-ink">
-              {days} DAYS TO GO · 4–5 FEB
-            </span>
+        </div>
+      </section>
+
+      <section className="relative flex flex-col bg-paper">
+        <div className="flex items-center justify-between px-5 pt-5 lg:justify-end lg:px-8">
+          <span className="flex items-center gap-2 lg:hidden">
+            <Roundel className="size-7 text-ink [--rail:var(--paper)]" />
+            <span className="display text-[18px] font-extrabold tracking-[0.06em]">CUBYC</span>
+          </span>
+          <ThemeButton />
+        </div>
+        <div className="flex flex-1 items-center justify-center px-5 pt-6 pb-14">
+          <div className="w-full max-w-[380px]">
+            <div className="mb-8">
+              <h1 className="rise text-[44px] leading-[0.95] font-extrabold md:text-[52px]">
+                Sponsorship<br />desk
+              </h1>
+              <p className="rise mt-3 text-[15px] text-ink-2" style={{ ["--i" as string]: 1 }}>
+                One place for every call, claim and deal for CUBYC Fest 2027.
+              </p>
+            </div>
+            <div className="rise" style={{ ["--i" as string]: 2 }}>
+              <LoginForm removed={!!removed} />
+            </div>
+            <p className="rise mt-6 text-[13px] text-ink-3" style={{ ["--i" as string]: 3 }}>Forgot your password? Ask your team lead to reset it.</p>
+            <div className="rise mt-10 flex items-center gap-3 lg:hidden" style={{ ["--i" as string]: 4 }}>
+              <span aria-hidden className="flex items-center">
+                <span className="station" style={{ ["--st" as string]: "var(--signal)" }} />
+                <span className="h-[4px] w-10 bg-signal" />
+                <span className="station" data-fill="" style={{ ["--st" as string]: "var(--amber)" }} />
+              </span>
+              <p className="sign text-[12px] text-ink-2">
+                Next stop · Fest in <span className="num text-ink">{days}</span> days
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

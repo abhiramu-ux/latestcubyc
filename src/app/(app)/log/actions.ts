@@ -4,7 +4,10 @@ import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { getLists, getSettings } from "@/lib/data";
 import { applyOutcome } from "@/lib/domain/stages";
-import { nextFollowUp } from "@/lib/domain/reminders";
+import { followUpFor } from "@/lib/domain/reminders";
+import { planQuickLog } from "@/lib/domain/quicklog";
+import { checkDoNotPitch } from "@/lib/domain/safeguards";
+import { normalizeCompany, normalizeEmail, normalizePhone } from "@/lib/domain/dedupe";
 import { shortDay, todayIST } from "@/lib/domain/ist";
 import { createClient } from "@/lib/supabase/server";
 import { refreshApproval } from "../companies/safeguard-actions";
@@ -22,6 +25,7 @@ const schema = z.object({
   declineReason: z.string().optional().nullable(),
   retryNextYear: z.boolean().optional(),
   clashReason: z.string().trim().optional().nullable(),
+  followUpOn: z.string().optional().nullable(),
 });
 
 export type LogResult = { ok: true; message: string } | { ok: false; error: string; holder?: string };
@@ -53,7 +57,9 @@ export async function logInteraction(input: unknown): Promise<LogResult> {
   if (outcome?.reminder === "pick_date" && !v.pickedDate) return { ok: false, error: "Pick the date to follow up." };
 
   const stageAfter = outcome ? applyOutcome(company.stage, outcome, lists.stages) : company.stage;
-  const followUp = outcome ? nextFollowUp(outcome, today, settings, v.pickedDate || null) : null;
+  const followUp = outcome
+    ? followUpFor(outcome, today, settings, v.pickedDate || null, v.followUpOn ?? null)
+    : v.followUpOn && v.followUpOn !== "none" && v.followUpOn >= today ? v.followUpOn : null;
 
   const notes = [v.notes, v.clashReason ? `Clash noted: ${v.clashReason}` : ""].filter(Boolean).join("\n");
   const { error: ie } = await db.from("interactions").insert({
@@ -119,4 +125,90 @@ export async function deleteInteraction(id: string): Promise<{ ok: boolean; erro
   if (!data?.length) return { ok: false, error: "Entries can be deleted by their author for 24 hours." };
   revalidatePath(`/companies/${data[0].company_id}`);
   return { ok: true };
+}
+
+const quickSchema = z.object({
+  companyId: z.string().uuid().optional().nullable(),
+  companyName: z.string().trim().max(200).default(""),
+  contactId: z.string().uuid().optional().nullable(),
+  personName: z.string().trim().max(200).default(""),
+  title: z.string().trim().max(200).optional().default(""),
+  phone: z.string().trim().max(40).optional().default(""),
+  email: z.string().trim().max(200).optional().default(""),
+  confirmDoNotPitch: z.boolean().optional(),
+});
+
+export type QuickResult =
+  | { ok: true; message: string; companyId: string; contactId: string; created: ("company" | "contact")[] }
+  | { ok: false; error: string; field?: "company" | "person"; confirm?: string; holder?: string };
+
+/**
+ * Log a call in one step from the Today page: the company and the person are found by
+ * name, phone or email, or created on the spot, then the call is logged as usual.
+ */
+export async function quickLog(input: unknown, log: unknown): Promise<QuickResult> {
+  const me = await requireRole("admin", "member");
+  const parsed = quickSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const db = await createClient();
+  const [settings, lists] = await Promise.all([getSettings(), getLists()]);
+  const season = settings.current_season_id;
+
+  const phone = normalizePhone(v.phone);
+  const email = normalizeEmail(v.email);
+  const ors = [phone && `phone_norm.eq.${phone}`, email && `email_norm.eq.${email}`].filter(Boolean) as string[];
+  const [companies, contacts] = await Promise.all([
+    v.companyId || !v.companyName
+      ? Promise.resolve({ data: [] as { id: string; name: string }[] })
+      : db.from("companies").select("id,name").eq("season_id", season).eq("name_norm", normalizeCompany(v.companyName)).limit(1),
+    v.contactId || !ors.length
+      ? Promise.resolve({ data: [] as { id: string; name: string; company_id: string }[] })
+      : db.from("contacts").select("id,name,company_id,company:companies!inner(season_id)").eq("company.season_id", season).or(ors.join(",")).limit(1),
+  ]);
+  const plan = planQuickLog(
+    { companyId: v.companyId, companyName: v.companyName, contactId: v.contactId, personName: v.personName, phone: v.phone, email: v.email },
+    { companies: companies.data ?? [], contacts: (contacts.data ?? []) as { id: string; name: string; company_id: string }[] },
+  );
+  if (!plan.ok) return { ok: false, error: plan.error, field: plan.field };
+
+  const created: ("company" | "contact")[] = [];
+  let companyId: string;
+  if ("create" in plan.company) {
+    const hit = checkDoNotPitch(plan.company.create, null, lists.keywords, lists.categories);
+    if (hit && !v.confirmDoNotPitch) {
+      return { ok: false, confirm: `"${plan.company.create}" matches the do-not-pitch list (${hit}). Log it anyway?`, error: "" };
+    }
+    const { data, error } = await db
+      .from("companies")
+      .insert({ season_id: season, name: plan.company.create, name_norm: normalizeCompany(plan.company.create), deal_type: "Sponsorship", source: "Cold call", created_by: me.id })
+      .select("id")
+      .single();
+    if (error) return { ok: false, error: error.message };
+    companyId = data.id;
+    created.push("company");
+  } else companyId = plan.company.id;
+
+  let contactId: string;
+  if ("create" in plan.contact) {
+    const c = plan.contact.create;
+    const { data, error } = await db
+      .from("contacts")
+      .insert({
+        company_id: companyId, name: c.name, title: v.title || null,
+        phone: c.phone, phone_norm: normalizePhone(c.phone), email: c.email, email_norm: normalizeEmail(c.email),
+        claimed_by: me.id, claimed_at: new Date().toISOString(), created_by: me.id,
+      })
+      .select("id")
+      .single();
+    if (error) return { ok: false, error: error.message };
+    contactId = data.id;
+    created.push("contact");
+  } else contactId = plan.contact.id;
+
+  const r = await logInteraction({ ...(log as object), companyId, contactId });
+  if (!r.ok) return { ok: false, error: r.error, holder: r.holder };
+  revalidatePath("/log");
+  revalidatePath("/companies");
+  return { ok: true, message: r.message, companyId, contactId, created };
 }

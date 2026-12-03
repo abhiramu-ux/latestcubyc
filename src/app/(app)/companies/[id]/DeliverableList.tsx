@@ -60,17 +60,17 @@ export function DeliverableList({ companyId, rows, urls, canEdit }: { companyId:
             </div>
             {canEdit ? (
               <div className="flex shrink-0 items-center gap-2 text-[12px]">
-                <label className="cursor-pointer text-navy">
+                <label className="cursor-pointer text-signal-text">
                   Photo
                   <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => e.target.files?.[0] && start(() => upload(r, e.target.files![0]))} />
                 </label>
-                <button onClick={() => start(() => removeDeliverable(r.id))} className="text-ink-3 hover:text-bad">Remove</button>
+                <button onClick={() => start(() => removeDeliverable(r.id))} className="text-ink-3 hover:text-bad-text">Remove</button>
               </div>
             ) : null}
           </li>
         ))}
       </ul>
-      {err ? <p className="mt-1 text-[12px] text-bad">{err}</p> : null}
+      {err ? <p className="mt-1 text-[12px] text-bad-text">{err}</p> : null}
       {canEdit ? (
         <form
           className="mt-2 flex gap-2"

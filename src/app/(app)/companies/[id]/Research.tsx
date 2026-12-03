@@ -23,14 +23,14 @@ export function Research({ research, notes }: { research: Record<string, unknown
   if (!entries.length && !notes) return null;
   return (
     <Card className="p-4">
-      <h2 className="text-[15px] font-semibold">Background</h2>
+      <h2 className="sign text-[14px] tracking-[0.06em]">Background</h2>
       <dl className="mt-2 flex flex-col gap-2 text-sm">
         {entries.map(([k, v]) => (
           <div key={k}>
             <dt className="text-[12px] text-ink-3">{LABELS[k] ?? k}</dt>
-            <dd className={k === "watch_outs" ? "text-warn" : "text-ink-2"}>
+            <dd className={k === "watch_outs" ? "text-warn-text" : "text-ink-2"}>
               {k === "quote_to_ask" && typeof v === "number" ? formatINR(v) : k === "source_url" ? (
-                <a href={String(v)} target="_blank" rel="noreferrer" className="break-all text-navy underline">{String(v)}</a>
+                <a href={String(v)} target="_blank" rel="noreferrer" className="break-all text-signal-text underline">{String(v)}</a>
               ) : String(v)}
             </dd>
           </div>

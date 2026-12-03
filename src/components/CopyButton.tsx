@@ -12,7 +12,7 @@ export function CopyButton({ text, label = "Copy", className }: { text: string; 
         setDone(true);
         setTimeout(() => setDone(false), 1400);
       }}
-      className={cx("inline-flex h-9 items-center rounded-md border border-line-strong px-3 text-sm", className)}
+      className={cx("press inline-flex h-8 items-center rounded-md border border-line-strong px-2.5 text-[12.5px] hover:bg-raised", className)}
     >
       {done ? "Copied" : label}
     </button>

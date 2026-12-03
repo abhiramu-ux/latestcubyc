@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Card, Empty, StageBadge, cx } from "@/components/ui";
+import { Phone } from "lucide-react";
+import { StageBadge, cx } from "@/components/ui";
 import { bucketFollowUps } from "@/lib/domain/followups";
 import { daysBetween, istDateOf, shortDay } from "@/lib/domain/ist";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,7 @@ type Row = {
   next_follow_up: string | null;
   company: { id: string; name: string; stage: string };
 };
+type Last = { notes: string | null; outcome_key: string | null; created_at: string };
 
 export async function FollowUps({ memberId, today }: { memberId: string; today: string }) {
   const db = await createClient();
@@ -25,7 +27,7 @@ export async function FollowUps({ memberId, today }: { memberId: string; today: 
   const rows = (data ?? []) as unknown as Row[];
   const ids = rows.map((r) => r.id);
 
-  const last = new Map<string, { notes: string | null; outcome_key: string | null; created_at: string }>();
+  const last = new Map<string, Last>();
   const proposalOn = new Map<string, string>();
   if (ids.length) {
     const { data: ints } = await db
@@ -40,85 +42,75 @@ export async function FollowUps({ memberId, today }: { memberId: string; today: 
   }
 
   const b = bucketFollowUps(rows, today);
-  const total = b.overdue.length + b.today.length;
+  const groups: [string, Row[], string][] = [
+    ["Overdue", b.overdue, "text-bad-text"],
+    ["Today", b.today, "text-ink"],
+    ["Later this week", b.upcoming, "text-ink-3"],
+  ];
+  const due = b.overdue.length + b.today.length;
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <div className="flex items-baseline justify-between px-4 pt-4 pb-2">
-          <h2 className="text-[15px] font-semibold">Follow-ups</h2>
-          <p className="text-[13px] text-ink-3">
-            {total === 0 ? "Nothing due" : `${total} due${b.overdue.length ? `, ${b.overdue.length} overdue` : ""}`}
-          </p>
+    <section className="panel">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <h2 className="sign text-[14px] tracking-[0.06em]">Follow-ups</h2>
+        <p className="text-[12.5px] text-ink-3">
+          {due === 0 ? "Nothing due today" : (
+            <>
+              <span className="num font-semibold text-ink">{due}</span> due
+              {b.overdue.length ? <>, <span className="num font-semibold text-bad-text">{b.overdue.length}</span> overdue</> : null}
+            </>
+          )}
+        </p>
+      </header>
+      {rows.length === 0 || due + b.upcoming.length === 0 ? (
+        <div className="px-4 py-5 text-[13px] text-ink-3">
+          No follow-ups set. They appear here when you log a call that needs one, like a proposal sent or a call back.{" "}
+          <Link href="/companies" className="text-ink underline">Open companies</Link>
         </div>
-        {b.overdue.length + b.today.length === 0 ? (
-          <Empty title="You're clear for today">
-            Find a company with the search box, or <Link href="/companies" className="text-navy underline">browse companies</Link>.
-          </Empty>
-        ) : (
-          <ul>
-            {[...b.overdue, ...b.today].map((r) => (
-              <FollowRow key={r.id} r={r} today={today} last={last.get(r.id)} proposal={proposalOn.get(r.id)} />
-            ))}
-          </ul>
-        )}
-      </Card>
-      {b.upcoming.length ? (
-        <Card>
-          <div className="px-4 pt-4 pb-2">
-            <h2 className="text-[15px] font-semibold">Coming up this week</h2>
-          </div>
-          <ul>
-            {b.upcoming.map((r) => (
-              <FollowRow key={r.id} r={r} today={today} last={last.get(r.id)} proposal={proposalOn.get(r.id)} />
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-    </div>
+      ) : (
+        groups.map(([label, list, cls]) =>
+          list.length ? (
+            <div key={label}>
+              <p className={cx("bg-sunken px-4 py-1.5 text-[11.5px] font-semibold", cls)}>
+                {label} <span className="num font-normal text-ink-3">{list.length}</span>
+              </p>
+              <ul className="divide-y divide-line">
+                {list.map((r) => <FollowRow key={r.id} r={r} today={today} last={last.get(r.id)} proposal={proposalOn.get(r.id)} />)}
+              </ul>
+            </div>
+          ) : null,
+        )
+      )}
+    </section>
   );
 }
 
-function FollowRow({
-  r,
-  today,
-  last,
-  proposal,
-}: {
-  r: Row;
-  today: string;
-  last?: { notes: string | null; outcome_key: string | null; created_at: string };
-  proposal?: string;
-}) {
+function FollowRow({ r, today, last, proposal }: { r: Row; today: string; last?: Last; proposal?: string }) {
   const late = daysBetween(r.next_follow_up!, today);
-  const when =
-    late > 0 ? `${late} day${late > 1 ? "s" : ""} overdue` : late === 0 ? "Today" : shortDay(r.next_follow_up!, today);
+  const when = late > 0 ? `${late}d late` : late === 0 ? "Today" : shortDay(r.next_follow_up!, today);
+  const context = proposal
+    ? `Proposal sent ${daysBetween(proposal, today)}d ago`
+    : last
+      ? `${last.notes || last.outcome_key} · ${shortDay(istDateOf(last.created_at), today)}`
+      : r.title ?? "";
   return (
-    <li className="border-t border-line px-4 py-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <Link href={`/companies/${r.company.id}#c-${r.id}`} className="block truncate text-[15px] font-medium hover:underline">
-            {r.name} <span className="font-normal text-ink-2">· {r.company.name}</span>
-          </Link>
-          <p className="mt-0.5 truncate text-[13px] text-ink-3">
-            {proposal ? `Proposal sent ${daysBetween(proposal, today)} days ago` : r.title ?? ""}
-            {last ? ` · last: ${last.notes || last.outcome_key} (${shortDay(istDateOf(last.created_at), today)})` : ""}
-          </p>
-        </div>
-        <span className={cx("shrink-0 text-[13px] font-medium", late > 0 ? "text-bad" : late === 0 ? "text-ink" : "text-ink-3")}>
-          {when}
-        </span>
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2.5 md:grid-cols-[minmax(0,1.3fr)_auto_minmax(0,1fr)_64px_auto]">
+      <div className="min-w-0">
+        <Link href={`/companies/${r.company.id}#c-${r.id}`} className="block truncate text-[13.5px] font-medium hover:underline">
+          {r.name} <span className="font-normal text-ink-3">· {r.company.name}</span>
+        </Link>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <StageBadge stage={r.company.stage} />
-        <span className="flex-1" />
+      <span className={cx("num text-right text-[12.5px] font-semibold md:order-4", late > 0 ? "text-bad-text" : late === 0 ? "text-ink" : "text-ink-3")}>{when}</span>
+      <span className="md:order-2"><StageBadge stage={r.company.stage} /></span>
+      <p className="col-span-2 truncate text-[12.5px] text-ink-3 md:order-3 md:col-span-1">{context}</p>
+      <div className="col-span-2 flex items-center gap-1.5 md:order-5 md:col-span-1">
         {r.phone ? (
-          <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-9 items-center rounded-md border border-line-strong px-3 text-sm">
-            Call
+          <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="press inline-flex h-8 items-center gap-1 rounded-md border border-line-strong px-2.5 text-[12.5px] hover:bg-raised" aria-label={`Call ${r.name}`}>
+            <Phone className="size-3.5" aria-hidden /> Call
           </a>
         ) : null}
         {r.email ? <CopyButton text={r.email} label="Copy email" /> : null}
-        <Link href={`/log?contact=${r.id}`} className="inline-flex h-9 items-center rounded-md bg-navy px-3 text-sm font-medium text-navy-ink">
+        <Link href={`/log?contact=${r.id}`} className="press inline-flex h-8 items-center rounded-md bg-signal px-2.5 text-[12.5px] font-semibold text-signal-ink">
           Log
         </Link>
       </div>

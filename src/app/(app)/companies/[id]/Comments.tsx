@@ -13,7 +13,7 @@ export async function Comments({ companyId }: { companyId: string }) {
   const rows = (data ?? []) as unknown as { id: string; body: string; created_at: string; author: { full_name: string; role: string } }[];
   return (
     <Card className="p-4">
-      <h2 className="text-[15px] font-semibold">Comments</h2>
+      <h2 className="sign text-[14px] tracking-[0.06em]">Comments</h2>
       <p className="text-[12px] text-ink-3">Visible to the team and faculty.</p>
       <ul className="mt-2 flex flex-col gap-3">
         {rows.map((c) => (

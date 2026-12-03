@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { formatINR, formatLakh } from "@/lib/domain/money";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -8,13 +8,13 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
 const btn: Record<BtnVariant, string> = {
-  primary: "bg-navy text-navy-ink font-semibold hover:brightness-105 active:translate-y-px shadow-[0_6px_18px_-8px_rgba(198,255,61,0.55)]",
-  secondary: "bg-surface text-ink border border-line-strong hover:bg-raised",
-  ghost: "text-ink-2 hover:bg-raised hover:text-ink",
-  danger: "bg-surface text-bad border border-line-strong hover:bg-bad-soft",
+  primary: "bg-signal text-signal-ink font-semibold shadow-1 hover:brightness-[1.06] active:brightness-95",
+  secondary: "bg-surface text-ink border border-line-strong shadow-1 hover:border-ink-3 hover:bg-sunken",
+  ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
+  danger: "bg-surface text-bad-text border border-line-strong hover:border-bad hover:bg-bad-soft",
 };
 const btnBase =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 h-10 md:h-9 text-sm font-medium transition-[background-color,filter,transform] duration-150 disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-1.5 press rounded-lg px-3.5 h-11 md:h-9 text-[13.5px] font-medium disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
 
 export function Button({
   variant = "secondary",
@@ -46,18 +46,18 @@ export function Field({
   className?: string;
 }) {
   return (
-    <label className={cx("flex flex-col gap-1", className)}>
-      <span className="text-[13px] font-medium text-ink-2">{label}</span>
+    <label className={cx("flex flex-col gap-1.5", className)}>
+      <span className="text-[13px] font-semibold text-ink-2">{label}</span>
       {children}
-      {error ? <span className="text-[13px] text-bad">{error}</span> : hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
+      {error ? <span className="text-[13px] font-medium text-bad-text">{error}</span> : hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
     </label>
   );
 }
 
 export const inputCls =
-  "h-11 md:h-9 w-full rounded-lg border border-line-strong bg-sunken px-3 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none";
+  "h-11 md:h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-ink placeholder:text-ink-3 shadow-[inset_0_1px_1px_rgba(11,20,48,0.04)] transition-[border-color,box-shadow] duration-150 hover:border-ink-3 focus:border-cobalt focus:shadow-[0_0_0_3px_var(--cobalt-soft)] focus:outline-none";
 export const textareaCls =
-  "min-h-24 w-full rounded-lg border border-line-strong bg-sunken px-3 py-2 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none";
+  "min-h-24 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] duration-150 hover:border-ink-3 focus:border-cobalt focus:shadow-[0_0_0_3px_var(--cobalt-soft)] focus:outline-none";
 
 export function Input(p: ComponentProps<"input">) {
   return <input {...p} className={cx(inputCls, p.className)} />;
@@ -69,53 +69,205 @@ export function Select({ className, ...p }: ComponentProps<"select">) {
   return <select {...p} className={cx(inputCls, "pr-8", className)} />;
 }
 
-type Tone = "neutral" | "navy" | "gold" | "good" | "warn" | "bad" | "violet" | "cyan";
+type Tone = "neutral" | "signal" | "amber" | "cobalt" | "good" | "warn" | "bad";
 const tones: Record<Tone, string> = {
   neutral: "bg-sunken text-ink-2 border-line",
-  navy: "bg-navy-soft text-navy border-transparent",
-  gold: "bg-gold-soft text-gold border-transparent",
-  good: "bg-good-soft text-good border-transparent",
-  warn: "bg-warn-soft text-warn border-transparent",
-  bad: "bg-bad-soft text-bad border-transparent",
-  violet: "bg-violet-soft text-violet border-transparent",
-  cyan: "bg-cyan-soft text-cyan border-transparent",
+  signal: "bg-signal-soft text-signal-text border-transparent",
+  amber: "bg-amber-soft text-amber-text border-transparent",
+  cobalt: "bg-cobalt-soft text-cobalt-text border-transparent",
+  good: "bg-good-soft text-good-text border-transparent",
+  warn: "bg-warn-soft text-warn-text border-transparent",
+  bad: "bg-bad-soft text-bad-text border-transparent",
 };
 
 export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded border px-1.5 py-px text-[12px] font-medium leading-5 whitespace-nowrap", tones[tone], className)}>
+    <span className={cx("inline-flex items-center gap-1 rounded-md border px-1.5 py-px text-[12px] font-semibold leading-5 whitespace-nowrap", tones[tone], className)}>
       {children}
     </span>
   );
 }
 
-type BandStyle = { cls: string };
-const SOLID = (bg: string) => ({ cls: `${bg} text-[#10140a]` });
-const SOFT = (cls: string) => ({ cls });
-const STAGE_BAND: Record<string, BandStyle> = {
-  "Not contacted": SOFT("bg-line text-ink-3"),
-  "Email sent": SOFT("bg-line text-ink-2"),
-  "Follow-up 1": SOFT("bg-line text-ink-2"),
-  "Follow-up 2": SOFT("bg-line text-ink-2"),
-  "Follow-up 3": SOFT("bg-line text-ink-2"),
-  Replied: SOFT("bg-cyan-soft text-cyan"),
-  "Call or meeting scheduled": SOFT("bg-cyan-soft text-cyan"),
-  "Proposal sent": SOLID("bg-violet"),
-  Negotiation: SOLID("bg-gold"),
-  "Verbally agreed": SOLID("bg-warn"),
-  "Agreement signed": SOLID("bg-navy"),
-  "Payment received": SOLID("bg-good"),
-  Declined: SOFT("bg-bad-soft text-bad"),
-  Cold: SOFT("bg-line text-ink-3"),
+/* ---------- the line: stages as stations ---------- */
+
+type Line = "grey" | "amber" | "cobalt" | "good" | "bad";
+const LINE_INK: Record<Line, string> = {
+  grey: "var(--grey-line)",
+  amber: "var(--amber)",
+  cobalt: "var(--cobalt)",
+  good: "var(--good)",
+  bad: "var(--bad)",
+};
+type Stop = { line: Line; fill?: boolean; branch?: boolean };
+const STAGE_STOP: Record<string, Stop> = {
+  "Not contacted": { line: "grey" },
+  "Email sent": { line: "grey" },
+  "Follow-up 1": { line: "grey" },
+  "Follow-up 2": { line: "grey" },
+  "Follow-up 3": { line: "grey" },
+  Replied: { line: "amber" },
+  "Call or meeting scheduled": { line: "amber", fill: true },
+  "Proposal sent": { line: "cobalt" },
+  Negotiation: { line: "cobalt", fill: true },
+  "Verbally agreed": { line: "good" },
+  "Agreement signed": { line: "good", fill: true },
+  "Payment received": { line: "good", fill: true },
+  Declined: { line: "bad", branch: true },
+  Cold: { line: "grey", branch: true },
 };
 
-/** A stage reads as a festival access band: uppercase, tight, with a snap-tab notch. */
-export function StageBadge({ stage }: { stage: string }) {
-  const b = STAGE_BAND[stage] ?? SOFT("bg-line text-ink-2");
+export function stageInk(stage: string) {
+  return LINE_INK[(STAGE_STOP[stage] ?? { line: "grey" }).line];
+}
+
+/** A station dot in the stage's line colour. */
+export function Station({ stage, className }: { stage: string; className?: string }) {
+  const s = STAGE_STOP[stage] ?? { line: "grey" as Line };
   return (
-    <span className={cx("band inline-flex h-[22px] items-center rounded-l-[5px] pl-2 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase", b.cls)}>
-      {stage}
+    <span
+      aria-hidden
+      className={cx("station", className)}
+      data-fill={s.fill ? "" : undefined}
+      data-branch={s.branch ? "" : undefined}
+      style={{ "--st": LINE_INK[s.line] } as CSSProperties}
+    />
+  );
+}
+
+/** A stage reads as a station on its line: dot plus signage. */
+export function StageBadge({ stage }: { stage: string }) {
+  const s = STAGE_STOP[stage];
+  const quiet = !s || s.line === "grey";
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap", quiet ? "text-ink-3" : "text-ink")}>
+      <Station stage={stage} />
+      <span className="sign text-[11.5px] leading-none tracking-[0.06em]">{stage}</span>
     </span>
+  );
+}
+
+/**
+ * The route strip: the main line from first contact to payment, the current stage as an
+ * interchange ring, passed stations filled. Declined and Cold show as a branch off the line.
+ */
+export function RouteStrip({
+  stages,
+  current,
+  className,
+  animate = true,
+}: {
+  stages: string[];
+  current: string;
+  className?: string;
+  animate?: boolean;
+}) {
+  const main = stages.filter((s) => !STAGE_STOP[s]?.branch);
+  const branched = STAGE_STOP[current]?.branch;
+  const at = branched ? -1 : main.indexOf(current);
+  return (
+    <div className={cx("relative", animate && "route-animate", className)} role="img" aria-label={`Stage: ${current}${at >= 0 ? `, station ${at + 1} of ${main.length}` : ""}`}>
+      <div className="relative flex h-6 items-center">
+        <div className="route-track absolute inset-x-1.5 top-1/2 flex h-[6px] -translate-y-1/2 overflow-hidden rounded-full">
+          {main.slice(0, -1).map((s, i) => (
+            <span
+              key={s}
+              className="route-seg h-full flex-1"
+              style={{ background: stageInk(main[i + 1]), opacity: at >= 0 && i < at ? 1 : 0.28 }}
+            />
+          ))}
+        </div>
+        <ol className="relative flex w-full items-center justify-between">
+          {main.map((s, i) => {
+            const here = i === at;
+            const passed = at >= 0 && i < at;
+            return (
+              <li key={s} className="route-stop grid place-items-center" style={{ "--i": i } as CSSProperties} title={s}>
+                <span
+                  className={cx("block rounded-full border-[3px]", here ? "size-[18px] border-[4px]" : "size-[11px]")}
+                  style={{
+                    borderColor: stageInk(s),
+                    opacity: here || passed ? 1 : 0.55,
+                    background: passed ? stageInk(s) : "var(--surface)",
+                    boxShadow: here ? `0 0 0 3px var(--surface), 0 0 0 4.5px ${stageInk(s)}` : undefined,
+                  }}
+                />
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div className="mt-1.5 flex items-center justify-between gap-2 text-[11.5px]">
+        <span className={cx("sign text-ink-3", at === 0 && "invisible")}>{main[0]}</span>
+        {branched ? (
+          <span className="sign inline-flex items-center gap-1.5 text-bad-text"><Station stage={current} /> Off the line · {current}</span>
+        ) : (
+          <span className="sign text-ink">{current} <span className="num font-semibold text-ink-3">{at + 1}/{main.length}</span></span>
+        )}
+        <span className={cx("sign text-ink-3", at === main.length - 1 && "invisible")}>{main[main.length - 1]}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A line map: stations in order with a count at each, the track coloured by each station's line.
+ * Used for "your contacts on the line" and the season pipeline.
+ */
+export function LineMap({
+  stops,
+  className,
+  reveal,
+}: {
+  stops: { label: string; stage: string; count: number; sub?: ReactNode }[];
+  className?: string;
+  reveal?: boolean;
+}) {
+  return (
+    <div className={className}>
+      {/* phone: the line runs down the screen */}
+      <ol className="relative flex flex-col sm:hidden">
+        {stops.map((s, i) => {
+          const st = STAGE_STOP[s.stage];
+          const ink = stageInk(s.stage);
+          const next = stops[i + 1];
+          return (
+            <li key={s.label} className="relative flex min-h-10 items-center gap-3">
+              {next ? <span aria-hidden className="absolute top-1/2 left-[10px] h-full w-[5px]" style={{ background: stageInk(next.stage) }} /> : null}
+              <span aria-hidden className="relative block size-[25px] shrink-0 rounded-full border-[5px] bg-surface" style={{ borderColor: ink, background: (st?.fill && s.count) || i === stops.length - 1 ? ink : undefined }} />
+              <span className="sign min-w-0 flex-1 text-[12px] text-ink-2">{s.label}{s.sub ? <span className="ml-2 font-sans text-[11.5px] tracking-normal text-ink-3 normal-case">{s.sub}</span> : null}</span>
+              <span className={cx("display num text-[22px] leading-none font-extrabold", s.count ? "text-ink" : "text-ink-3/60")}>{s.count}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="relative hidden sm:block">
+        <div aria-hidden className={cx("absolute top-[13px] flex h-[6px] overflow-hidden rounded-full", reveal ? "reveal-line" : "route-animate")} style={{ left: `calc(100% / ${stops.length * 2})`, right: `calc(100% / ${stops.length * 2})` }}>
+          <div className="route-track flex h-full w-full">
+            {stops.slice(1).map((s) => (
+              <span key={s.label} className="h-full flex-1" style={{ background: stageInk(s.stage) }} />
+            ))}
+          </div>
+        </div>
+        <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }}>
+          {stops.map((s, i) => {
+            const st = STAGE_STOP[s.stage];
+            const ink = stageInk(s.stage);
+            return (
+              <li key={s.label} className={cx("flex flex-col items-center text-center", reveal ? "reveal" : "route-animate")}>
+                <span
+                  className="route-stop block size-[32px] rounded-full border-[5px] bg-surface"
+                  style={{ borderColor: ink, background: (st?.fill && s.count) || i === stops.length - 1 ? ink : undefined, "--i": i } as CSSProperties}
+                  aria-hidden
+                />
+                <span className={cx("display num mt-1.5 text-[26px] leading-none font-extrabold", s.count ? "text-ink" : "text-ink-3/60")}>{s.count}</span>
+                <span className="sign mt-1 text-[11px] leading-tight text-ink-2">{s.label}</span>
+                {s.sub ? <span className="mt-0.5 text-[11.5px] text-ink-3">{s.sub}</span> : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
   );
 }
 
@@ -125,15 +277,15 @@ export function Money({ value, short, className }: { value: number | null | unde
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-xl border border-line bg-surface/90 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.7)]", className)}>{children}</section>;
+  return <section className={cx("panel", className)}>{children}</section>;
 }
 
 export function SectionHead({ title, action, sub }: { title: string; action?: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="flex items-end justify-between gap-3 px-4 pt-4 pb-2">
+    <div className="flex items-end justify-between gap-3 border-b border-line px-4 pt-3.5 pb-3">
       <div>
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        {sub ? <p className="text-[13px] text-ink-3">{sub}</p> : null}
+        <h2 className="sign text-[15px] tracking-[0.06em]">{title}</h2>
+        {sub ? <p className="mt-0.5 text-[13px] text-ink-3">{sub}</p> : null}
       </div>
       {action}
     </div>
@@ -144,8 +296,8 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: ReactNo
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[26px] leading-tight font-bold">{title}</h1>
-        {sub ? <p className="mt-0.5 text-sm text-ink-3">{sub}</p> : null}
+        <h1 className="text-[30px] leading-[1.05] font-extrabold md:text-[34px]">{title}</h1>
+        {sub ? <p className="mt-1 text-[13.5px] text-ink-3">{sub}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -154,13 +306,18 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: ReactNo
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="px-4 py-8 text-center">
-      <p className="text-sm font-medium text-ink-2">{title}</p>
-      {children ? <div className="mt-1 text-[13px] text-ink-3">{children}</div> : null}
+    <div className="flex flex-col items-center px-4 py-8 text-center">
+      <span className="mb-3 flex items-center gap-1" aria-hidden>
+        <span className="station" />
+        <span className="h-[3px] w-8 rounded-full bg-line-strong" />
+        <span className="station" />
+      </span>
+      <p className="text-sm font-semibold text-ink-2">{title}</p>
+      {children ? <div className="mt-1 max-w-[52ch] text-[13px] text-ink-3">{children}</div> : null}
     </div>
   );
 }
 
 export function Notice({ tone = "warn", children }: { tone?: Tone; children: ReactNode }) {
-  return <div className={cx("rounded-md border px-3 py-2 text-[13px]", tones[tone])}>{children}</div>;
+  return <div className={cx("rounded-lg border px-3 py-2 text-[13px]", tones[tone])}>{children}</div>;
 }

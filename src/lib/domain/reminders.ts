@@ -20,3 +20,19 @@ export function nextFollowUp(
       return pickedDate || null;
   }
 }
+
+/**
+ * The reminder actually saved for a call: the member's own choice when they made one
+ * ("none" clears it; a past date is ignored), otherwise the outcome's automatic rule.
+ */
+export function followUpFor(
+  outcome: Outcome,
+  day: string,
+  settings: Pick<Settings, "proposal_gap_days" | "retry_days">,
+  pickedDate: string | null,
+  chosen: string | null,
+): string | null {
+  if (chosen === "none") return null;
+  if (chosen && /^\d{4}-\d{2}-\d{2}$/.test(chosen) && chosen >= day) return chosen;
+  return nextFollowUp(outcome, day, settings, pickedDate);
+}

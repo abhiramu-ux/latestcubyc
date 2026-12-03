@@ -46,6 +46,9 @@ export default async function DashboardPage() {
     })
     .sort((a, b) => b.amount - a.amount);
 
+  const stageCounts: Record<string, number> = {};
+  for (const c of rows) stageCounts[c.stage] = (stageCounts[c.stage] ?? 0) + 1;
+
   const latestText = d.latestUpdateAt
     ? `Latest update ${shortDay(istDateOf(d.latestUpdateAt), today)}, ${istTime(d.latestUpdateAt)}`
     : "No updates logged yet";
@@ -54,6 +57,7 @@ export default async function DashboardPage() {
     <GlassyDashboard
       data={d}
       deals={deals}
+      stageCounts={stageCounts}
       today={today}
       latestText={latestText}
       weeklyTarget={settings.weekly_target}

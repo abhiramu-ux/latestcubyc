@@ -2,9 +2,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { SearchHit } from "@/app/api/search/route";
+import { Search } from "lucide-react";
+import { StageBadge } from "@/components/ui";
 import { istDateOf, shortDay } from "@/lib/domain/ist";
 
-export function SearchBox() {
+export function SearchBox({ tone = "page" }: { tone?: "page" | "rail" }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [open, setOpen] = useState(false);
@@ -12,8 +14,8 @@ export function SearchBox() {
 
   useEffect(() => {
     if (q.trim().length < 2) {
-      setHits([]);
-      return;
+      const t = setTimeout(() => setHits([]), 0);
+      return () => clearTimeout(t);
     }
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
@@ -40,19 +42,20 @@ export function SearchBox() {
 
   return (
     <div ref={box} className="relative w-full">
+      <Search className={`pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 ${tone === "rail" ? "text-rail-ink-2" : "text-ink-3"}`} aria-hidden />
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => hits.length && setOpen(true)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        placeholder="Search company, person, phone…"
+        placeholder="Find a company or person"
         aria-label="Search"
-        className="h-9 w-full rounded-md border border-line bg-surface px-3 text-ink placeholder:text-ink-3 focus:border-navy focus:outline-none"
+        className={tone === "rail" ? "h-10 w-full rounded-lg border border-rail-line bg-rail-2 pr-3 pl-9 text-[13.5px] text-rail-ink placeholder:text-rail-ink-2 transition-colors hover:border-rail-ink-2/60 focus:border-rail-ink-2 focus:outline-none" : "h-10 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-9 text-[14px] text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 focus:border-cobalt focus:outline-none"}
       />
       {open && q.trim().length >= 2 ? (
-        <div className="absolute right-0 left-0 z-40 mt-1 max-h-[70vh] overflow-auto rounded-lg border border-line bg-surface shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)] md:left-auto md:w-[420px]">
+        <div className="absolute right-0 left-0 z-40 mt-1 max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface text-ink shadow-2 lg:right-auto lg:w-[420px]">
           {hits.length === 0 ? (
-            <p className="px-3 py-4 text-[13px] text-ink-3">Nothing found. Not in the site yet, so it's free to add.</p>
+            <p className="px-3 py-4 text-[13px] text-ink-3">Nothing found. Not in the site yet, so it&apos;s free to add.</p>
           ) : (
             <ul>
               {hits.map((h) => (
@@ -67,14 +70,14 @@ export function SearchBox() {
                         {h.contactName ? `${h.contactName} · ` : ""}
                         <span className={h.contactName ? "font-normal text-ink-2" : ""}>{h.companyName}</span>
                       </span>
-                      <span className="shrink-0 text-[12px] text-ink-3">{h.stage}</span>
+                      <span className="shrink-0"><StageBadge stage={h.stage} /></span>
                     </div>
                     {h.contactId ? (
                       <p className="mt-0.5 truncate text-[13px]">
                         {h.holderName ? (
-                          <span className="font-medium text-warn">{h.holderName} is in touch</span>
+                          <span className="font-medium text-warn-text">{h.holderName} is in touch</span>
                         ) : (
-                          <span className="text-good">Free to claim</span>
+                          <span className="text-good-text">Free to claim</span>
                         )}
                         {h.lastAt ? (
                           <span className="text-ink-3">

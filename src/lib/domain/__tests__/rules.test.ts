@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyOutcome, stageIndex } from "../stages";
-import { nextFollowUp } from "../reminders";
+import { followUpFor, nextFollowUp } from "../reminders";
 import type { Outcome, Settings, Stage } from "../../types";
 
 const S: Stage[] = [
@@ -69,5 +69,23 @@ describe("nextFollowUp", () => {
   it("uses an optional date only when given", () => {
     expect(nextFollowUp(spoke, "2026-12-02", settings)).toBeNull();
     expect(nextFollowUp(spoke, "2026-12-02", settings, "2026-12-04")).toBe("2026-12-04");
+  });
+});
+
+describe("followUpFor (the team's own choice on each call)", () => {
+  it("keeps the automatic date when nothing is chosen", () => {
+    expect(followUpFor(proposalSent, "2026-12-02", settings, null, null)).toBe("2026-12-05");
+  });
+  it("uses the chosen date over the automatic one", () => {
+    expect(followUpFor(notPicked, "2026-12-02", settings, null, "2026-12-07")).toBe("2026-12-07");
+  });
+  it("sets a reminder even after an outcome that has none, when asked", () => {
+    expect(followUpFor(verbal, "2026-12-02", settings, null, "2026-12-10")).toBe("2026-12-10");
+  });
+  it("clears the reminder on No follow-up", () => {
+    expect(followUpFor(proposalSent, "2026-12-02", settings, null, "none")).toBeNull();
+  });
+  it("ignores a date in the past", () => {
+    expect(followUpFor(proposalSent, "2026-12-02", settings, null, "2026-11-30")).toBe("2026-12-05");
   });
 });

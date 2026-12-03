@@ -17,12 +17,12 @@ export async function Deliverables({ companyId, canEdit }: { companyId: string; 
   return (
     <Card className="p-4">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-[15px] font-semibold">What we promised</h2>
+        <h2 className="sign text-[14px] tracking-[0.06em]">What we promised</h2>
         <span className="num text-[13px] text-ink-3">{done}/{rows.length} done</span>
       </div>
       <DeliverableList companyId={companyId} rows={rows} urls={urls} canEdit={canEdit} />
       {rows.length ? (
-        <Link href={`/companies/${companyId}/report`} className="mt-3 inline-block text-[13px] text-navy underline">Fulfilment report</Link>
+        <Link href={`/companies/${companyId}/report`} className="mt-3 inline-block text-[13px] text-signal-text underline">Fulfilment report</Link>
       ) : null}
     </Card>
   );

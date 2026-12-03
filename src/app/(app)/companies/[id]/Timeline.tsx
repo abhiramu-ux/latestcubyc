@@ -48,8 +48,8 @@ export function Timeline({
   return (
     <Card>
       <div className="flex items-baseline justify-between px-4 pt-4 pb-2">
-        <h2 className="text-[15px] font-semibold">History</h2>
-        {fresh ? <span className="text-[13px] text-good">{fresh} just logged an update</span> : <span className="text-[13px] text-ink-3">Updates live</span>}
+        <h2 className="sign text-[14px] tracking-[0.06em]">History</h2>
+        {fresh ? <span className="text-[13px] text-good-text">{fresh} just logged an update</span> : <span className="text-[13px] text-ink-3">Updates live</span>}
       </div>
       {initial.length === 0 ? (
         <p className="px-4 pb-4 text-[13px] text-ink-3">Nothing logged yet.</p>
@@ -62,7 +62,7 @@ export function Timeline({
               who={nameOf[i.member_id] ?? "Someone"}
               contact={i.contact_id ? contacts[i.contact_id] : null}
               outcome={i.outcome_key ? outcomes[i.outcome_key] ?? i.outcome_key : null}
-              editable={isAdmin || (i.member_id === meId && Date.now() - Date.parse(i.created_at) < 24 * 3600 * 1000)}
+              editable={isAdmin || (i.member_id === meId && within24h(i.created_at))}
             />
           ))}
         </ol>
@@ -78,7 +78,7 @@ function Entry({ i, who, contact, outcome, editable }: { i: Interaction; who: st
   const [pending, start] = useTransition();
   return (
     <li className="relative border-t border-line py-3 pr-4 pl-8">
-      <span className={cx("absolute top-[18px] left-4 size-2 rounded-full", i.kind === "note" ? "bg-line-strong" : "bg-navy")} />
+      <span className={cx("absolute top-[18px] left-4 size-2 rounded-full", i.kind === "note" ? "bg-line-strong" : "bg-signal")} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="text-sm">
           <span className="font-medium">{who}</span>
@@ -96,7 +96,7 @@ function Entry({ i, who, contact, outcome, editable }: { i: Interaction; who: st
         <div className="mt-2 flex flex-col gap-2">
           <textarea value={text} onChange={(e) => setText(e.target.value)} className="min-h-20 rounded-md border border-line-strong bg-surface p-2" />
           <div className="flex gap-2">
-            <button disabled={pending} onClick={() => start(async () => { await editInteraction(i.id, text); setEdit(false); router.refresh(); })} className="h-8 rounded-md bg-navy px-3 text-sm text-navy-ink">Save</button>
+            <button disabled={pending} onClick={() => start(async () => { await editInteraction(i.id, text); setEdit(false); router.refresh(); })} className="h-8 rounded-md bg-signal px-3 text-sm text-signal-ink">Save</button>
             <button onClick={() => setEdit(false)} className="h-8 px-2 text-sm text-ink-3">Cancel</button>
           </div>
         </div>
@@ -114,7 +114,7 @@ function Entry({ i, who, contact, outcome, editable }: { i: Interaction; who: st
           <button onClick={() => setEdit(true)} className="text-ink-3 hover:text-ink">Edit</button>
           <button
             onClick={() => start(async () => { if (confirm("Delete this entry?")) { await deleteInteraction(i.id); router.refresh(); } })}
-            className="text-ink-3 hover:text-bad"
+            className="text-ink-3 hover:text-bad-text"
           >
             Delete
           </button>
@@ -122,4 +122,8 @@ function Entry({ i, who, contact, outcome, editable }: { i: Interaction; who: st
       ) : null}
     </li>
   );
+}
+
+function within24h(ts: string) {
+  return Date.now() - Date.parse(ts) < 24 * 3600 * 1000;
 }

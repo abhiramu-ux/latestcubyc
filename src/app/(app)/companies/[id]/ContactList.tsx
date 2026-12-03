@@ -32,7 +32,7 @@ export function ContactList({
   return (
     <Card>
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
-        <h2 className="text-[15px] font-semibold">People at this company</h2>
+        <h2 className="sign text-[14px] tracking-[0.06em]">People at this company</h2>
         {staff ? <Button className="h-8" onClick={() => setAdding(true)}>Add person</Button> : null}
       </div>
       {msg ? <div className="px-4 pb-2"><Notice tone="warn">{msg}</Notice></div> : null}
@@ -44,7 +44,7 @@ export function ContactList({
             const mine = c.claimed_by === meId;
             const holder = c.claimed_by ? nameOf[c.claimed_by] : null;
             return (
-              <li key={c.id} id={`c-${c.id}`} className="scroll-mt-20 border-t border-line px-4 py-3 target:bg-gold-soft/40">
+              <li key={c.id} id={`c-${c.id}`} className="scroll-mt-20 border-t border-line px-4 py-3 target:bg-amber-soft/40">
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                   <div className="min-w-0">
                     <p className="font-medium">
@@ -55,7 +55,7 @@ export function ContactList({
                       {c.phone ? <span className="num">{c.phone}</span> : null}
                       {c.email ? <span className="break-all">{c.email}</span> : null}
                       {c.linkedin ? (
-                        <a href={c.linkedin.startsWith("http") ? c.linkedin : `https://${c.linkedin}`} target="_blank" rel="noreferrer" className="text-navy underline">
+                        <a href={c.linkedin.startsWith("http") ? c.linkedin : `https://${c.linkedin}`} target="_blank" rel="noreferrer" className="text-signal-text underline">
                           LinkedIn
                         </a>
                       ) : null}
@@ -63,7 +63,7 @@ export function ContactList({
                   </div>
                   <div className="text-right text-[13px]">
                     {mine ? (
-                      <Badge tone="navy">You hold this</Badge>
+                      <Badge tone="signal">You hold this</Badge>
                     ) : holder ? (
                       <Badge tone="warn">{holder} is in touch</Badge>
                     ) : (
@@ -75,7 +75,7 @@ export function ContactList({
                 {staff ? (
                   <div className="mt-2 flex flex-wrap gap-2">
                     {mine || role === "admin" ? (
-                      <Link href={`/log?contact=${c.id}`} className="inline-flex h-9 items-center rounded-md bg-navy px-3 text-sm font-medium text-navy-ink">Log</Link>
+                      <Link href={`/log?contact=${c.id}`} className="inline-flex h-9 items-center rounded-md bg-signal px-3 text-sm font-medium text-signal-ink">Log</Link>
                     ) : !holder ? (
                       <Button
                         variant="primary"
@@ -180,7 +180,7 @@ function ContactForm({
       <Field label="Email"><Input name="email" type="email" defaultValue={initial?.email ?? ""} /></Field>
       <Field label="LinkedIn URL"><Input name="linkedin" defaultValue={initial?.linkedin ?? ""} /></Field>
       {canClaim ? (
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="claim" defaultChecked className="size-4" /> I'm handling this person</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="claim" defaultChecked className="size-4" /> I&apos;m handling this person</label>
       ) : null}
       {res?.duplicates?.length ? (
         <Notice tone="warn">

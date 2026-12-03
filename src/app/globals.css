@@ -1,41 +1,148 @@
 @import "tailwindcss";
 
 /*
-  World: festival wristband.
-  Night-ink ground (the team logs on phones, often late), Tyvek-neon bands for state,
-  one personal band colour per member, a printed strip across the top.
+  World: a metro line diagram. Every deal rides one line; stages are stations.
+  Midnight enamel rail, porcelain ground (light) or midnight ground (dark).
+  Line inks each have one job:
+    signal (scarlet)  the one main action, and what is yours
+    amber             replies and meetings
+    cobalt            proposals and negotiation
+    good (green)      agreed, signed, paid
+  Theme: follows the system; [data-theme] on <html> overrides it (set before paint).
 */
 :root {
-  color-scheme: dark;
-  --paper: #0e0b1a;          /* night ink ground */
-  --surface: #17132a;        /* panels */
-  --sunken: #120f22;         /* wells, table heads */
-  --raised: #1f1a38;         /* hover */
-  --line: #2a2447;
-  --line-strong: #3d3566;
-  --ink: #f4f1ff;
-  --ink-2: #c3bce0;
-  --ink-3: #9089b5;
+  color-scheme: light;
+  --paper: #f3f4f7;
+  --surface: #ffffff;
+  --sunken: #eceef3;
+  --raised: #e4e7ee;
+  --line: #e0e3ea;
+  --line-strong: #c7ccd8;
+  --ink: #0b1430;
+  --ink-2: #39435e;
+  --ink-3: #5f6983;
 
-  /* primary band: lime Tyvek */
-  --navy: #c6ff3d;
-  --navy-ink: #10140a;
-  --navy-soft: rgba(198, 255, 61, 0.12);
-  /* secondary band: hot pink */
-  --gold: #ff5fae;
-  --gold-soft: rgba(255, 95, 174, 0.14);
-  --violet: #9d8cff;
-  --violet-soft: rgba(157, 140, 255, 0.16);
-  --cyan: #45e3ff;
-  --cyan-soft: rgba(69, 227, 255, 0.14);
+  --rail: #0b1430;
+  --rail-2: #16224a;
+  --rail-ink: #eef1f8;
+  --rail-ink-2: #a9b3cc;
+  --rail-line: #24315a;
 
-  --good: #3ee08f;
-  --good-soft: rgba(62, 224, 143, 0.14);
-  --warn: #ffb547;
-  --warn-soft: rgba(255, 181, 71, 0.15);
-  --bad: #ff6b7a;
-  --bad-soft: rgba(255, 107, 122, 0.15);
-  --focus: #45e3ff;
+  --signal: #d42a21;
+  --signal-ink: #ffffff;
+  --signal-text: #c2241c;
+  --signal-soft: rgba(212, 42, 33, 0.08);
+  --amber: #f2a900;
+  --amber-text: #855700;
+  --amber-soft: rgba(242, 169, 0, 0.14);
+  --cobalt: #1f4fd8;
+  --cobalt-text: #1c46c2;
+  --cobalt-soft: rgba(31, 79, 216, 0.09);
+  --grey-line: #9aa2b6;
+
+  --good: #18924a;
+  --good-text: #12773b;
+  --good-soft: rgba(24, 146, 74, 0.1);
+  --warn: #f2a900;
+  --warn-text: #855700;
+  --warn-soft: rgba(242, 169, 0, 0.14);
+  --bad: #c2241c;
+  --bad-text: #b3211a;
+  --bad-soft: rgba(194, 36, 28, 0.08);
+  --focus: #1f4fd8;
+
+  --shadow-1: 0 1px 2px rgba(11, 20, 48, 0.06), 0 1px 1px rgba(11, 20, 48, 0.04);
+  --shadow-2: 0 8px 24px -8px rgba(11, 20, 48, 0.18), 0 2px 6px rgba(11, 20, 48, 0.06);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* dark: midnight ground, porcelain type, the same four line inks lit brighter */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #060a17;
+    --surface: #0d1529;
+    --sunken: #0a1123;
+    --raised: #16203b;
+    --line: #1c2743;
+    --line-strong: #2b3858;
+    --ink: #eef1f8;
+    --ink-2: #b6bed2;
+    --ink-3: #8b95ae;
+    --rail: #0b1430;
+    --rail-2: #16224a;
+    --rail-ink: #eef1f8;
+    --rail-ink-2: #98a3bf;
+    --rail-line: #24315a;
+    --signal: #ff4b40;
+    --signal-ink: #ffffff;
+    --signal-text: #ff6e65;
+    --signal-soft: rgba(255, 75, 64, 0.13);
+    --amber: #ffc21a;
+    --amber-text: #ffcc4d;
+    --amber-soft: rgba(255, 194, 26, 0.13);
+    --cobalt: #5b8cff;
+    --cobalt-text: #84a8ff;
+    --cobalt-soft: rgba(91, 140, 255, 0.14);
+    --grey-line: #5d6884;
+    --good: #34c46a;
+    --good-text: #5cd68a;
+    --good-soft: rgba(52, 196, 106, 0.13);
+    --warn: #ffc21a;
+    --warn-text: #ffcc4d;
+    --warn-soft: rgba(255, 194, 26, 0.13);
+    --bad: #ff5a50;
+    --bad-text: #ff7a72;
+    --bad-soft: rgba(255, 90, 80, 0.13);
+    --focus: #84a8ff;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #060a17;
+  --surface: #0d1529;
+  --sunken: #0a1123;
+  --raised: #16203b;
+  --line: #1c2743;
+  --line-strong: #2b3858;
+  --ink: #eef1f8;
+  --ink-2: #b6bed2;
+  --ink-3: #8b95ae;
+  --rail: #0b1430;
+  --rail-2: #16224a;
+  --rail-ink: #eef1f8;
+  --rail-ink-2: #98a3bf;
+  --rail-line: #24315a;
+  --signal: #ff4b40;
+  --signal-ink: #ffffff;
+  --signal-text: #ff6e65;
+  --signal-soft: rgba(255, 75, 64, 0.13);
+  --amber: #ffc21a;
+  --amber-text: #ffcc4d;
+  --amber-soft: rgba(255, 194, 26, 0.13);
+  --cobalt: #5b8cff;
+  --cobalt-text: #84a8ff;
+  --cobalt-soft: rgba(91, 140, 255, 0.14);
+  --grey-line: #5d6884;
+  --good: #34c46a;
+  --good-text: #5cd68a;
+  --good-soft: rgba(52, 196, 106, 0.13);
+  --warn: #ffc21a;
+  --warn-text: #ffcc4d;
+  --warn-soft: rgba(255, 194, 26, 0.13);
+  --bad: #ff5a50;
+  --bad-text: #ff7a72;
+  --bad-soft: rgba(255, 90, 80, 0.13);
+  --focus: #84a8ff;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
@@ -48,24 +155,35 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
-  --color-navy: var(--navy);
-  --color-navy-ink: var(--navy-ink);
-  --color-navy-soft: var(--navy-soft);
-  --color-gold: var(--gold);
-  --color-gold-soft: var(--gold-soft);
-  --color-violet: var(--violet);
-  --color-violet-soft: var(--violet-soft);
-  --color-cyan: var(--cyan);
-  --color-cyan-soft: var(--cyan-soft);
+  --color-rail: var(--rail);
+  --color-rail-2: var(--rail-2);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-ink-2: var(--rail-ink-2);
+  --color-rail-line: var(--rail-line);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-text: var(--signal-text);
+  --color-signal-soft: var(--signal-soft);
+  --color-amber: var(--amber);
+  --color-amber-text: var(--amber-text);
+  --color-amber-soft: var(--amber-soft);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-text: var(--cobalt-text);
+  --color-cobalt-soft: var(--cobalt-soft);
+  --color-grey-line: var(--grey-line);
   --color-good: var(--good);
+  --color-good-text: var(--good-text);
   --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
+  --color-warn-text: var(--warn-text);
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
+  --color-bad-text: var(--bad-text);
   --color-bad-soft: var(--bad-soft);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
-  --font-mono: var(--font-plex-mono);
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
 }
 
 html {
@@ -75,44 +193,36 @@ html {
 }
 
 body {
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.45;
-  background:
-    radial-gradient(900px 420px at 12% -8%, rgba(157, 140, 255, 0.16), transparent 70%),
-    radial-gradient(700px 360px at 100% 0%, rgba(255, 95, 174, 0.08), transparent 70%),
-    var(--paper);
-  background-attachment: fixed;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* Tyvek fibre: a very faint grain so the ground is material, not void */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-body > * { position: relative; z-index: 1; }
-
+/* station signage: condensed, upright, a little tracked */
 h1, h2, .display {
   font-family: var(--font-display), var(--font-body), sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: 0.005em;
   text-wrap: balance;
 }
-
-.num {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+.sign {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
 }
 
-::selection { background: var(--navy); color: var(--navy-ink); }
-input, textarea { caret-color: var(--navy); }
-a { text-underline-offset: 3px; }
+/* figures line up in columns */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection { background: var(--cobalt); color: #fff; }
+input, textarea { caret-color: var(--signal); }
+a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -128,20 +238,74 @@ input, select, textarea { font-size: 16px; }
   input, select, textarea { font-size: 14px; }
 }
 select option { background: var(--surface); color: var(--ink); }
-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
-
-@media (hover: hover) {
-  .hoverable:hover { background: var(--raised); }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
+:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
 }
 
-/* the printed band strip across the top */
-@keyframes band-run { to { transform: translateX(-50%); } }
-.band-run { animation: band-run 60s linear infinite; }
+@media (hover: hover) and (pointer: fine) {
+  .hoverable { transition: background-color 150ms ease; }
+  .hoverable:hover { background: var(--sunken); }
+}
 
-/* wristband chip: a band with a snap-tab notch on the right end */
-.band {
-  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%);
-  padding-right: 12px !important;
+/* press feedback on everything pressable */
+.press { transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.press:active { transform: scale(0.97); }
+
+/* a station: ring dot in the line's ink; filled at a terminus */
+.station {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 3px solid var(--st, var(--grey-line));
+  background: var(--surface);
+}
+.station[data-fill] { background: var(--st, var(--grey-line)); }
+.station[data-branch] { border-style: dashed; border-width: 2px; }
+
+/* the route strip: line segments + stations, drawn on first view */
+.route-seg { transition: background-color 200ms ease; }
+@keyframes route-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes station-pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.route-animate .route-track { transform-origin: left center; animation: route-draw 900ms var(--ease-out) both; }
+.route-animate .route-stop { animation: station-pop 420ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 70ms); }
+
+/* panels: flat enamel surfaces, hairline edge, a little lift */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-1); }
+
+/* scroll reveal, used on the dashboard, login and report only.
+   Content is visible by default; the reveal runs only where scroll timelines exist. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-line {
+      transform-origin: left center;
+      animation: route-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(18px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* page entrance on showcase pages: one orchestrated rise */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+.dock-marker { visibility: hidden; }
+.dock-marker[data-ready] {
+  visibility: visible;
+  transition: transform 220ms var(--ease-out), width 220ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,39 +313,3 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
 }
 
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-
-/* glass: frosted layers over the night-ink ground (dashboard) */
-.glass-stage {
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.06), transparent 22% 78%, rgba(255, 255, 255, 0.03)),
-    rgba(23, 19, 42, 0.55);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.25),
-    0 30px 80px -30px rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-}
-.glass-panel {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), transparent 60%), rgba(23, 19, 42, 0.72);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 28px -16px rgba(0, 0, 0, 0.7);
-}
-.glass-inner {
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-.glass-rail {
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(14, 11, 26, 0.6);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.dock-marker { visibility: hidden; }
-.dock-marker[data-ready] {
-  visibility: visible;
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), width 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-stage, .glass-panel { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
-}

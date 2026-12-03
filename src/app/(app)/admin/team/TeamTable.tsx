@@ -62,7 +62,7 @@ export function TeamTable({
                   <div className="text-[13px] text-ink-3">{p.email}</div>
                 </td>
                 <td className="md:px-2 md:py-3">
-                  <Badge tone={p.role === "admin" ? "navy" : p.role === "faculty" ? "gold" : "neutral"}>{p.role}</Badge>
+                  <Badge tone={p.role === "admin" ? "signal" : p.role === "faculty" ? "amber" : "neutral"}>{p.role}</Badge>
                   {p.role_group ? <span className="ml-1.5 text-[13px] text-ink-3">{p.role_group}</span> : null}
                   {!p.active ? <Badge tone="bad" className="ml-1.5">removed</Badge> : null}
                 </td>
@@ -78,7 +78,7 @@ export function TeamTable({
                     <Button variant="ghost" className="h-8 px-2" onClick={() => setMode({ kind: "edit", p })}>Edit</Button>
                     <Button variant="ghost" className="h-8 px-2" onClick={() => setMode({ kind: "reset", p })}>Reset password</Button>
                     {p.active ? (
-                      p.id !== meId ? <Button variant="ghost" className="h-8 px-2 text-bad" onClick={() => setMode({ kind: "remove", p })}>Remove</Button> : null
+                      p.id !== meId ? <Button variant="ghost" className="h-8 px-2 text-bad-text" onClick={() => setMode({ kind: "remove", p })}>Remove</Button> : null
                     ) : (
                       <Button variant="ghost" className="h-8 px-2" disabled={pending} onClick={() => run(() => restoreMember(p.id))}>Restore</Button>
                     )}
@@ -218,7 +218,7 @@ function RemoveForm({ p, n, staff, pending, result, onSubmit, onDone }: {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-ink-2">
-        {p.full_name} will be signed out and can't sign in again. Everything they logged stays under their name. You can restore them later.
+        {p.full_name} will be signed out and can&apos;t sign in again. Everything they logged stays under their name. You can restore them later.
       </p>
       {n > 0 ? (
         <Field label={`They hold ${n} contact${n > 1 ? "s" : ""}. Give them to`}>

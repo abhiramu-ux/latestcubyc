@@ -19,8 +19,8 @@ export function ReportForm({ day, calls, initial }: { day: string; calls: number
         });
       }}
     >
-      <Card className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
-        <div className="col-span-2 flex items-baseline justify-between rounded-lg bg-sunken px-3 py-2 sm:col-span-4">
+      <Card className="reveal grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 md:p-5">
+        <div className="col-span-2 flex items-baseline justify-between rounded-md border border-line bg-sunken px-3 py-2 sm:col-span-4">
           <span className="text-sm text-ink-2">Calls made (from your logs)</span>
           <span className="num text-[20px] font-semibold">{calls}</span>
         </div>
@@ -31,7 +31,7 @@ export function ReportForm({ day, calls, initial }: { day: string; calls: number
         <Field label="In discussion – cash (₹)" className="col-span-2"><Input name="discuss_cash" inputMode="numeric" defaultValue={initial?.discuss_cash || ""} className="num" /></Field>
         <Field label="In discussion – in-kind (₹)" className="col-span-2"><Input name="discuss_inkind" inputMode="numeric" defaultValue={initial?.discuss_inkind || ""} className="num" /></Field>
         <Field label="Highlights for the day" className="col-span-2 sm:col-span-4">
-          <Textarea name="highlights" rows={3} defaultValue={initial?.highlights ?? ""} placeholder="e.g. Sent proposals on WhatsApp and mail" />
+          <Textarea name="highlights" rows={3} defaultValue={initial?.highlights ?? ""} />
         </Field>
       </Card>
       {msg ? <Notice tone={msg.ok ? "good" : "bad"}>{msg.text}</Notice> : null}

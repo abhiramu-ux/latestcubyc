@@ -112,8 +112,8 @@ export function NewCompanyForm({
 
       <Card className="flex flex-col gap-3 p-4">
         <div>
-          <h2 className="text-[15px] font-semibold">First contact person</h2>
-          <p className="text-[13px] text-ink-3">Optional. They'll be claimed by you.</p>
+          <h2 className="sign text-[14px] tracking-[0.06em]">First contact person</h2>
+          <p className="text-[13px] text-ink-3">Optional. They&apos;ll be claimed by you.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Name"><Input name="c_name" /></Field>

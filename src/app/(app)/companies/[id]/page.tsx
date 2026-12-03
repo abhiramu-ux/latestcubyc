@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireProfile, isStaff } from "@/lib/auth";
 import { getLists, getPeople, getSettings } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { Badge, Money, StageBadge } from "@/components/ui";
+import { Badge, Money, RouteStrip, StageBadge } from "@/components/ui";
 import { checkClash, checkDoNotPitch } from "@/lib/domain/safeguards";
 import { stageKind } from "@/lib/domain/stages";
 import type { Company, Contact, Interaction } from "@/lib/types";
@@ -42,18 +42,18 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <Link href="/companies" className="text-[13px] text-ink-3 hover:text-ink">Companies</Link>
+        <Link href="/companies" className="sign text-[12px] text-ink-3 transition-colors hover:text-ink">← Companies</Link>
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[24px] leading-tight font-semibold tracking-tight">{c.name}</h1>
+            <h1 className="text-[32px] leading-[1.05] font-extrabold md:text-[38px]">{c.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <StageBadge stage={c.stage} />
               {c.tier ? <Badge>{c.tier}</Badge> : null}
               {c.category ? <Badge>{c.category}</Badge> : null}
-              {c.deal_type === "General Partner" ? <Badge tone="navy">General partner</Badge> : null}
+              {c.deal_type === "General Partner" ? <Badge tone="signal">General partner</Badge> : null}
               {c.approval === "needed" ? <Badge tone="warn">Needs lead approval</Badge> : null}
               {c.approval === "approved" ? <Badge tone="good">Approved by lead</Badge> : null}
-              {c.retry_next_year ? <Badge tone="navy">Try again next year</Badge> : null}
+              {c.retry_next_year ? <Badge tone="signal">Try again next year</Badge> : null}
             </div>
             <p className="mt-2 text-[13px] text-ink-3">
               Lead: <span className="text-ink-2">{c.lead_id ? nameOf[c.lead_id] : "nobody yet"}</span>
@@ -73,7 +73,11 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
+      <section className="panel px-4 pt-4 pb-3 md:px-5" aria-label="Where this deal is on the line">
+        <RouteStrip stages={lists.stages.map((s) => s.name)} current={c.stage} />
+      </section>
+
+      <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4">
         <Stat label="Quoted" value={c.quoted_cash + c.quoted_inkind} sub={c.quoted_inkind ? `incl. in-kind` : undefined} />
         <Stat label="Agreed" value={c.agreed_cash + c.agreed_inkind} sub={c.agreed_cash + c.agreed_inkind ? `cash ${Math.round((c.agreed_cash / (c.agreed_cash + c.agreed_inkind)) * 100)}%` : undefined} />
         <Stat label="Cash received" value={c.cash_received} sub={c.tds ? `TDS ${c.tds.toLocaleString("en-IN")}` : undefined} />
@@ -102,7 +106,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
             Payments only by cheque or online transfer to the university account. Never cash, and nothing before the deal is final.
           </p>
           {settings.brochure_link ? (
-            <a href={settings.brochure_link} target="_blank" rel="noreferrer" className="px-1 text-[13px] text-navy underline">Open brochure</a>
+            <a href={settings.brochure_link} target="_blank" rel="noreferrer" className="px-1 text-[13px] text-signal-text underline">Open brochure</a>
           ) : null}
         </div>
       </div>
@@ -113,9 +117,9 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
 function Stat({ label, value, sub, tone }: { label: string; value: number; sub?: string; tone?: "warn" }) {
   return (
     <div className="bg-surface px-4 py-3">
-      <p className="text-[12px] text-ink-3">{label}</p>
-      <Money value={value} className={`mt-0.5 block text-[17px] font-medium ${tone === "warn" ? "text-warn" : ""}`} />
-      {sub ? <p className="text-[12px] text-ink-3">{sub}</p> : null}
+      <p className="text-[12.5px] font-medium text-ink-3">{label}</p>
+      <Money value={value} className={`display mt-1 block text-[22px] leading-none font-extrabold ${tone === "warn" ? "text-warn-text" : ""}`} />
+      {sub ? <p className="mt-1 text-[12px] text-ink-3">{sub}</p> : null}
     </div>
   );
 }
