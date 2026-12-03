@@ -440,7 +440,9 @@ h1, h2, .display {
 }
 .cube3d-left { transform: translateZ(calc(var(--s) / 2)); }
 .cube3d-right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
-.cube3d-top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)) rotateZ(-90deg); }
+/* lid: its x runs from the back corner to the right corner, its y to the left corner (as in glyphs.ts) */
+.cube3d-top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: var(--cube-core, #070914); }
+.cube3d-rim { position: absolute; background: color-mix(in srgb, currentColor 55%, transparent); }
 .cube-piece { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
 .cube-assemble {
   animation: cube-in 560ms var(--ease-spring) both, piece-flash 460ms ease-out both;

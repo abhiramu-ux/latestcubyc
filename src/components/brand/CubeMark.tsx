@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { COUNTER, FACE_MATRIX, LETTER, SEAM, TILE, TILE_SIZE } from "./glyphs";
+import { COUNTER, FACE_MATRIX, LETTER, LETTER_TURN, SEAM, TILE, TILE_SIZE } from "./glyphs";
 
 /**
  * The CUBYC cube mark. One colour (currentColor) with faces cut through to whatever is behind,
@@ -33,7 +33,7 @@ export function CubeMark({ size = 28, detail, className }: { size?: number; deta
                   <g transform={FACE_MATRIX.top}>
                     <g transform={`translate(${t.x} ${t.y}) scale(${TILE_SIZE})`}>
                       <rect x="0.03" y="0.03" width="0.94" height="0.94" fill="#fff" />
-                      <path d={letter} fill="#000" fillRule="evenodd" />
+                      <path d={letter} transform={LETTER_TURN} fill="#000" fillRule="evenodd" />
                     </g>
                   </g>
                 </g>

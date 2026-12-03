@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { cx } from "@/components/ui";
-import { COUNTER, LETTER, SEAM, TILE, TILE_SIZE } from "./glyphs";
+import { COUNTER, LETTER, LETTER_TURN, TILE, TILE_SIZE } from "./glyphs";
 
 const FACE_D = "M0 0H1V1H0Z";
+/** Each side face gives up this much at the front edge, so the seam between them is dark and wide. */
+const SEAM_GAP = "6.5%";
 // counters clipped to the face so the even-odd cut never paints outside it
-const CUT = { C: "M0.34 0.33 H1 V0.74 H0.34 Z", U: "M0.36 0 H0.68 V0.7 H0.36 Z" } satisfies Record<keyof typeof COUNTER, string>;
+const CUT = { C: "M0.3 0.33 H0.73 V0.44 H1 V0.7 H0.3 Z", U: "M0.33 0 H0.66 V0.68 H0.33 Z" } satisfies Record<keyof typeof COUNTER, string>;
 
 type Piece = { key: string; delay: number; from: string };
 // each piece flies in along its own face normal (translateZ) from a different side
@@ -17,10 +19,10 @@ const PIECES: Record<string, Piece> = {
   C2: { key: "C2", delay: 420, from: "translate3d(10%, -40%, 300px) rotateZ(40deg)" },
 };
 
-function Face({ cut, shade }: { cut: string; shade: number }) {
+function Face({ cut }: { cut: string }) {
   return (
-    <svg viewBox="0 0 1 1" className="block size-full" aria-hidden>
-      <path d={`${FACE_D} ${cut}`} fill="currentColor" fillOpacity={shade} fillRule="evenodd" />
+    <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="block size-full" aria-hidden>
+      <path d={`${FACE_D} ${cut}`} fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }
@@ -28,7 +30,8 @@ function Face({ cut, shade }: { cut: string; shade: number }) {
 function Tile({ letter }: { letter: string }) {
   return (
     <svg viewBox="0 0 1 1" className="block size-full" aria-hidden>
-      <path d={`M0.03 0.03H0.97V0.97H0.03Z ${letter}`} fill="currentColor" fillRule="evenodd" />
+      <path d="M0.03 0.03H0.97V0.97H0.03Z" fill="currentColor" />
+      <path d={letter} transform={LETTER_TURN} fill="var(--cube-core, #070914)" fillRule="evenodd" />
     </svg>
   );
 }
@@ -101,15 +104,18 @@ export function Cube3D({
     </div>
   );
 
-  const pad = `${SEAM * 100}%`;
   return (
     <div ref={root} className={cx("cube3d", className)} style={{ "--s": `${size}px` } as CSSProperties} aria-hidden>
       {/* the cube is solid: a void silhouette behind it so the sky never shows through the cut letters */}
       <span aria-hidden className="cube3d-core hex" />
       <div className="cube3d-body">
-        <div className="cube3d-face cube3d-left" style={{ padding: pad }}>{piece("C", <Face cut={CUT.C} shade={1} />)}</div>
-        <div className="cube3d-face cube3d-right" style={{ padding: pad }}>{piece("U", <Face cut={CUT.U} shade={0.84} />)}</div>
+        {/* flat white faces as on the logo, one wide dark seam down the front edge */}
+        <div className="cube3d-face cube3d-left" style={{ paddingRight: SEAM_GAP }}>{piece("C", <Face cut={CUT.C} />)}</div>
+        <div className="cube3d-face cube3d-right" style={{ paddingLeft: SEAM_GAP }}>{piece("U", <Face cut={CUT.U} />)}</div>
         <div className="cube3d-face cube3d-top">
+          {/* the lid is a dark well: grey rims show on its two back edges */}
+          <span className="cube3d-rim" style={{ left: 0, top: "30%", width: "5%", height: "26%" }} />
+          <span className="cube3d-rim" style={{ top: 0, left: "58%", height: "5%", width: "34%" }} />
           {(["B", "Y", "C2"] as const).map((k) => {
             const t = TILE[k];
             return (

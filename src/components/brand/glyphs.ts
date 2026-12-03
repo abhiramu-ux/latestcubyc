@@ -16,10 +16,10 @@ export const FACE_MATRIX = {
 
 /** Face counters: the dark cut that turns a white face into its letter. */
 export const COUNTER = {
-  // a C open toward the seam, as on the logo's left face
-  C: "M0.34 0.33 H1.01 V0.74 H0.34 Z",
+  // a C open toward the seam, its top arm dropping a lip at the opening, as on the logo's left face
+  C: "M0.3 0.33 H0.73 V0.44 H1.01 V0.7 H0.3 Z",
   // a U slot cut down from the top edge
-  U: "M0.36 -0.01 H0.68 V0.7 H0.36 Z",
+  U: "M0.33 -0.01 H0.66 V0.68 H0.33 Z",
 } as const;
 
 /** Blocky letters for the top tiles, in a 0..1 tile square (evenodd). */
@@ -29,13 +29,19 @@ export const LETTER = {
   C: "M0.16 0.16 H0.86 V0.38 H0.4 V0.62 H0.86 V0.84 H0.16 Z",
 } as const;
 
+/**
+ * The lid letters lie a quarter turn round, as on the logo: each reads from the right corner's edge,
+ * its top toward the back, and grown 1.2× to fill the tile. Maps letter (x, y) to tile (1.2y - 0.1, 1.1 - 1.2x).
+ */
+export const LETTER_TURN = "matrix(0 -1.2 1.2 0 -0.1 1.1)";
+
 /** Where each top tile sits on the top face (glyph space), and the floating C's lift. */
 export const TILE = {
-  C2: { x: 0.04, y: 0.04, lift: 0.16 }, // back corner, raised like the logo
-  B: { x: 0.04, y: 0.54, lift: 0 }, // left corner
-  Y: { x: 0.54, y: 0.54, lift: 0 }, // front corner
+  C2: { x: 0.03, y: 0.03, lift: 0.16 }, // back corner, raised like the logo
+  B: { x: 0.03, y: 0.52, lift: 0 }, // left corner
+  Y: { x: 0.52, y: 0.52, lift: 0 }, // front corner
 } as const;
-export const TILE_SIZE = 0.42;
+export const TILE_SIZE = 0.45;
 
 /** Inset that leaves a dark seam between faces. */
 export const SEAM = 0.035;
