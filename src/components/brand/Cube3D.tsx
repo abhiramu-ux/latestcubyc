@@ -104,6 +104,8 @@ export function Cube3D({
   const pad = `${SEAM * 100}%`;
   return (
     <div ref={root} className={cx("cube3d", className)} style={{ "--s": `${size}px` } as CSSProperties} aria-hidden>
+      {/* the cube is solid: a void silhouette behind it so the sky never shows through the cut letters */}
+      <span aria-hidden className="cube3d-core hex" />
       <div className="cube3d-body">
         <div className="cube3d-face cube3d-left" style={{ padding: pad }}>{piece("C", <Face cut={CUT.C} shade={1} />)}</div>
         <div className="cube3d-face cube3d-right" style={{ padding: pad }}>{piece("U", <Face cut={CUT.U} shade={0.84} />)}</div>

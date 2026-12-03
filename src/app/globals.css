@@ -413,6 +413,16 @@ h1, h2, .display {
   perspective: calc(var(--s) * 6);
   color: var(--rail-ink);
 }
+.cube3d { position: relative; }
+.cube3d-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--s) * 0.86);
+  height: calc(var(--s) * 0.99);
+  translate: -50% -50%;
+  background: var(--cube-core, #070914);
+}
 .cube3d-body {
   position: relative;
   width: 100%;
