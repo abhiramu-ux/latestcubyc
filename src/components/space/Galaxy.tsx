@@ -47,7 +47,6 @@ export function Galaxy({
             onFail: () => setTier("static"),
           });
     if (!handle) t = "static";
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the device check can only run in the browser
     setTier(t);
     if (!handle) return;
 
