@@ -31,8 +31,9 @@ goal is the mission target; each company is a craft on a trajectory toward signe
 
 - No change to features, data, routes, server actions or copy (except brand name strings in the
   nav/login, below).
-- No WebGL / three.js. The fest site's galaxy is heavy; phones on campus Wi-Fi need this to be fast.
-  Everything is SVG + CSS + small client JS.
+- No 3D library (three.js, R3F, OGL). The team lead asked for 3D and WebGL "but minimal, it should be
+  fast": WebGL is hand-written (one small module, raw WebGL, no dependency) and the 3D cube uses CSS 3D
+  transforms. See "3D and WebGL budget".
 - No new dependencies beyond fonts.
 
 ## Anti-goals (failure even if it "works")
@@ -121,9 +122,10 @@ in exactly two places: the preloader and the dashboard "core" (₹1 Cr target).
   Never on in-app navigation. Decided before first paint by an inline script (sessionStorage flag), so
   there is no flash.
 - Sequence (~2.0s, skippable by tap/click/any key, "SKIP" button bottom-right like the fest site):
-  1. 0–300ms: void with starfield fades in; a gold reticle draws.
-  2. 300–1100ms: the five letter tiles fly in from different directions and lock onto the cube's faces
-     with a small overshoot (C top, U right, B·Y·C left), each with a tick sound-free "lock" flash.
+  1. 0–300ms: void fades in; the WebGL galaxy is spinning; a gold reticle draws.
+  2. 300–1100ms: the galaxy collapses toward the centre as the CSS 3D cube appears; the five letter
+     tiles fly in along Z and lock onto its faces with a small overshoot (C top, U right, B·Y·C left),
+     each with a short gold "lock" flash.
   3. 900–1500ms: the ring text writes on around the cube (textPath dash reveal) and starts a slow spin.
   4. Bottom-left HUD readout counts: `MISSION · CUBYC FEST 2027`, `T−62 DAYS`, a journey bar 0→100%.
   5. 1700–2000ms: cube scales down and flies to the nav mark position (desktop) / fades (phone), the
@@ -162,6 +164,29 @@ in exactly two places: the preloader and the dashboard "core" (₹1 Cr target).
 - Rest of the existing GlassyDashboard content (weeks, team, deals lanes, feed) re-skinned to the
   system; the "glass" treatment removed. Component renamed to `MissionDashboard`.
 - Scroll reveals stay on the dashboard only.
+
+## 3D and WebGL budget
+
+Requested by the team lead: "use 3D and webgl, but minimal, it should be fast".
+
+- **One WebGL module** (`src/components/space/Galaxy.tsx` + a ~150-line raw WebGL2 renderer, WebGL1
+  fallback): a spiral galaxy of point sprites (gold core, ion-blue arms, like the fest site's intro).
+  - ≤ 6,000 particles on desktop, ≤ 2,500 on phones; positions computed once on the GPU from a seed
+    (vertex shader animates rotation by `uTime`), so the CPU does nothing per frame but one uniform.
+  - Device pixel ratio capped at 1.5; canvas pauses when hidden (`visibilitychange`) or off-screen
+    (`IntersectionObserver`); lazy-loaded with `next/dynamic` so no work screen ships it.
+  - No WebGL, low-power hint, `prefers-reduced-motion`, or `navigator.connection.saveData` → static
+    SVG starfield instead. Never blocks rendering.
+  - Used in three places only: preloader (galaxy swirls, then collapses into the cube), login left
+    panel (slow drift, 1 turn / 4 min), dashboard hero behind the orbit (dimmed, slow).
+- **3D cube** in CSS 3D (`transform-style: preserve-3d`): three real faces of the isometric cube with
+  the letter tiles, so letters stay crisp and it costs nothing on the GPU. In the preloader the tiles
+  fly in along Z and lock on; on login the cube idles with a slight tilt that follows the pointer
+  (desktop only, ±8°).
+- Work screens (Today, Log, Companies, Company, Admin, Report, Templates, Attendance, Me) get no WebGL
+  and no 3D: static starfield only.
+- Budget check: Lighthouse performance on /login and /dashboard on a mid phone profile stays ≥ 85;
+  the WebGL chunk ≤ 12 KB gzipped.
 
 ## Motion
 - Work screens: 120–180ms colour/press feedback only.
