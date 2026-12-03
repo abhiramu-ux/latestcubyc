@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useId } from "react";
 import { usePathname } from "next/navigation";
 import { Building2, CalendarCheck, ClipboardList, Gauge, LogOut, Lightbulb, Mail, Phone, Settings2, Sun, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
@@ -45,14 +46,16 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
 
   return (
     <>
-      {/* desktop rail: midnight enamel, the menu drawn as one line of stations */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col bg-rail text-rail-ink lg:flex">
-        <div className="flex h-16 items-center gap-2.5 px-5">
-          <Link href={home} className="flex items-center gap-2.5 rounded-md">
-            <span data-nav-mark className="text-rail-ink"><CubeMark size={30} /></span>
+      {/* desktop console rail: void in both themes, a gold hairline at its edge */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-rail-line bg-rail text-rail-ink lg:flex">
+        <div className="flex h-[68px] items-center px-5">
+          <Link href={home} className="flex items-center gap-3 rounded-[3px]">
+            <span data-nav-mark className="text-rail-ink">
+              <CubeMark size={32} />
+            </span>
             <span className="leading-none">
-              <span className="display block text-[20px] font-extrabold tracking-[0.06em]">CUBYC</span>
-              <span className="mt-0.5 block text-[11.5px] font-medium text-rail-ink-2">Sponsorship desk</span>
+              <span className="display block text-[19px] font-bold tracking-[0.2em]">CUBYC</span>
+              <span className="sign mt-1 block text-[9.5px] tracking-[0.24em] text-rail-ink-2">Sponsorship desk</span>
             </span>
           </Link>
         </div>
@@ -61,16 +64,18 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
         </div>
         {staff ? (
           <div className="px-4 pt-3">
-            <Link href="/log" className="press sign flex h-10 items-center justify-center gap-2 rounded-lg bg-signal text-[14px] text-signal-ink shadow-1 hover:brightness-[1.06]">
+            <Link
+              href="/log"
+              className="press chamfer-sm display flex h-10 items-center justify-center gap-2 text-[13px] font-bold tracking-[0.12em] text-signal-ink uppercase [--edge:var(--signal)] [--fill:var(--signal)] hover:[--edge:var(--champagne)] hover:[--fill:var(--champagne)]"
+            >
               <Phone className="size-4" aria-hidden />
               Log a call
             </Link>
           </div>
         ) : null}
 
-        <nav className="relative mt-6 px-4" aria-label="Main">
-          <span aria-hidden className="absolute top-3 bottom-3 left-[27px] w-[3px] rounded-full bg-rail-line" />
-          <ul className="flex flex-col">
+        <nav className="mt-6 px-3" aria-label="Main">
+          <ul className="flex flex-col gap-0.5">
             {items.map((i) => {
               const on = active(path, i.href);
               return (
@@ -79,19 +84,18 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
                     href={i.href}
                     aria-current={on ? "page" : undefined}
                     className={cx(
-                      "group relative flex h-10 items-center gap-3 rounded-lg pr-2.5 pl-[30px] text-[14px] font-medium transition-colors duration-150",
+                      "group relative flex h-10 items-center gap-3 rounded-[3px] pr-2.5 pl-7 text-[14px] font-medium transition-colors duration-150",
                       on ? "bg-rail-2 text-rail-ink" : "text-rail-ink-2 hover:bg-rail-2/60 hover:text-rail-ink",
                     )}
                   >
                     <span
                       aria-hidden
                       className={cx(
-                        "absolute left-[6px] top-1/2 -translate-y-1/2 rounded-full border-[3px] bg-rail transition-[width,height,border-color] duration-200",
-                        on ? "size-[15px] border-rail-ink" : "size-[11px] border-rail-ink-2/70 group-hover:border-rail-ink",
+                        "hex absolute left-2.5 top-1/2 h-[9px] w-[8px] -translate-y-1/2 transition-[background-color,transform] duration-200",
+                        on ? "scale-100 bg-signal" : "scale-75 bg-rail-line group-hover:bg-rail-ink-2",
                       )}
-                      style={on ? { left: 4 } : undefined}
                     />
-                    <i.icon className={cx("size-4", on ? "text-rail-ink" : "text-rail-ink-2")} aria-hidden />
+                    <i.icon className={cx("size-4", on ? "text-signal" : "text-rail-ink-2 group-hover:text-rail-ink")} aria-hidden />
                     {i.label}
                   </Link>
                 </li>
@@ -101,15 +105,15 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
         </nav>
 
         <div className="mt-auto flex flex-col gap-3 p-4">
-          <NextStop days={daysToFest} />
+          <Countdown days={daysToFest} />
           <ThemeSwitch tone="rail" />
           <div className="flex items-center justify-between gap-2 border-t border-rail-line pt-3">
             <div className="min-w-0">
               <p className="truncate text-[13.5px] font-semibold">{name}</p>
-              <p className="text-[12px] text-rail-ink-2">{ROLE_LABEL[role]}</p>
+              <p className="sign text-[10px] tracking-[0.2em] text-rail-ink-2">{ROLE_LABEL[role]}</p>
             </div>
             <form action={signOut}>
-              <button className="press grid size-9 place-items-center rounded-lg text-rail-ink-2 hover:bg-rail-2 hover:text-rail-ink" aria-label="Sign out" title="Sign out">
+              <button className="press grid size-9 place-items-center rounded-[3px] text-rail-ink-2 hover:bg-rail-2 hover:text-rail-ink" aria-label="Sign out" title="Sign out">
                 <LogOut className="size-4" aria-hidden />
               </button>
             </form>
@@ -118,28 +122,30 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
       </aside>
 
       {/* phone and tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-paper px-3 lg:hidden">
-        <Link href={home} className="flex shrink-0 items-center gap-1.5 rounded-md pr-1" aria-label="CUBYC home">
-          <CubeMark size={26} className="text-ink" />
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-paper/95 px-3 lg:hidden">
+        <Link href={home} className="flex shrink-0 items-center gap-1.5 rounded-[3px] pr-1 text-ink" aria-label="CUBYC home">
+          <CubeMark size={28} />
         </Link>
         <div className="min-w-0 flex-1">
           <SearchBox />
         </div>
-        <span className="sign hidden h-8 shrink-0 items-center gap-1.5 rounded-md bg-rail px-2.5 text-[11.5px] text-rail-ink sm:inline-flex">
-          <span className="num">{daysToFest}</span> days
+        <span className="hud hidden h-8 shrink-0 items-center gap-1.5 rounded-[3px] border border-line-strong px-2.5 text-[10.5px] text-ink-2 sm:inline-flex">
+          T−<span className="num text-ink">{daysToFest}</span> days
         </span>
         <ThemeButton className="shrink-0" />
       </header>
 
-      {/* phone and tablet tab bar */}
+      {/* phone and tablet tab bar, the Log key raised as the cube's hexagon */}
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:hidden" aria-label="Main">
         <div className="flex h-16 items-stretch">
           {items.slice(0, 2).map((i) => <TabLink key={i.href} item={i} on={active(path, i.href)} />)}
           {staff ? (
-            <Link href="/log" className="flex flex-1 items-center justify-center" aria-label="Log a call">
-              <span className="press sign flex h-11 items-center gap-1.5 rounded-full bg-signal px-4 text-[13px] text-signal-ink shadow-1">
-                <Phone className="size-4" aria-hidden />
-                Log
+            <Link href="/log" className="relative flex flex-1 items-start justify-center" aria-label="Log a call">
+              <span className="press hex -mt-4 grid h-[62px] w-[54px] place-items-center bg-signal text-signal-ink" style={{ filter: "drop-shadow(0 6px 14px rgba(233, 194, 122, 0.28))" }}>
+                <span className="flex flex-col items-center gap-0.5">
+                  <Phone className="size-[18px]" aria-hidden />
+                  <span className="display text-[10px] font-bold tracking-[0.14em] uppercase">Log</span>
+                </span>
               </span>
             </Link>
           ) : null}
@@ -160,7 +166,7 @@ export function Nav({ role, name, daysToFest }: { role: Role; name: string; days
 }
 
 function TabMark() {
-  return <span aria-hidden className="absolute top-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-b-full bg-signal" />;
+  return <span aria-hidden className="absolute top-0 left-1/2 h-[2px] w-8 -translate-x-1/2 bg-signal" />;
 }
 
 function TabLink({ item, on }: { item: Item; on: boolean }) {
@@ -172,19 +178,44 @@ function TabLink({ item, on }: { item: Item; on: boolean }) {
       className={cx("relative flex flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-medium", on ? "text-ink" : "text-ink-3")}
     >
       {on ? <TabMark /> : null}
-      <Icon className="size-5" aria-hidden />
+      <Icon className={cx("size-5", on && "text-signal-text")} aria-hidden />
       {item.short ?? item.label}
     </Link>
   );
 }
 
-/** The fest countdown as a station sign: next stop, CUBYC Fest. */
-function NextStop({ days }: { days: number }) {
+/** The moon on the fest site's countdown: phase follows the days left, full on fest day. */
+function Moon({ days, className }: { days: number; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const phase = (days % 30) / 30; // 0 = full on fest day, 0.5 = new moon
+  // the shadow disc slides off the moon as the fest nears: centred = dark, 15+ units away = full
+  const shift = (phase < 0.5 ? 1 : -1) * 15 * Math.abs(0.5 - phase) * 2;
   return (
-    <div className="rounded-lg border-2 border-amber px-3 py-2.5">
-      <p className="sign text-[10.5px] tracking-[0.14em] text-amber">Next stop · Fest 4–5 Feb</p>
-      <p className="display mt-0.5 text-[26px] leading-none font-extrabold">
-        <span className="num">{days}</span> <span className="text-[16px] font-bold text-rail-ink-2">days</span>
+    <svg viewBox="0 0 16 16" className={className} aria-hidden>
+      <defs>
+        <mask id={`moon${id}`}>
+          <rect width="16" height="16" fill="#fff" />
+          <circle cx={8 + shift} cy="8" r="7" fill="#000" />
+        </mask>
+      </defs>
+      <circle cx="8" cy="8" r="7" fill="var(--rail-line)" />
+      <circle cx="8" cy="8" r="7" fill="var(--champagne)" mask={`url(#moon${id})`} />
+    </svg>
+  );
+}
+
+/** The fest countdown as a console readout. */
+function Countdown({ days }: { days: number }) {
+  return (
+    <div className="chamfer ticks px-3.5 py-3 [--edge:var(--rail-line)] [--fill:var(--rail)]">
+      <div className="flex items-center justify-between gap-2">
+        <p className="hud text-[10px] text-rail-ink-2">Fest · 04–05 Feb</p>
+        <Moon days={days} className="size-4" />
+      </div>
+      <p className="display mt-1 flex items-baseline gap-1.5 leading-none">
+        <span className="text-[15px] font-semibold text-signal">T−</span>
+        <span className="num text-[34px] font-bold">{days}</span>
+        <span className="hud text-[10px] text-rail-ink-2">days</span>
       </p>
     </div>
   );

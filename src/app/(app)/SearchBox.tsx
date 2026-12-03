@@ -50,10 +50,10 @@ export function SearchBox({ tone = "page" }: { tone?: "page" | "rail" }) {
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
         placeholder="Find a company or person"
         aria-label="Search"
-        className={tone === "rail" ? "h-10 w-full rounded-lg border border-rail-line bg-rail-2 pr-3 pl-9 text-[13.5px] text-rail-ink placeholder:text-rail-ink-2 transition-colors hover:border-rail-ink-2/60 focus:border-rail-ink-2 focus:outline-none" : "h-10 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-9 text-[14px] text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 focus:border-cobalt focus:outline-none"}
+        className={tone === "rail" ? "h-10 w-full rounded-[4px] border border-rail-line bg-rail-2/70 pr-3 pl-9 text-[13.5px] text-rail-ink placeholder:text-rail-ink-2 transition-colors hover:border-rail-ink-2/50 focus:border-signal focus:outline-none" : "h-10 w-full rounded-[4px] border border-line-strong bg-sunken pr-3 pl-9 text-[14px] text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 focus:border-signal focus:outline-none"}
       />
       {open && q.trim().length >= 2 ? (
-        <div className="absolute right-0 left-0 z-40 mt-1 max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface text-ink shadow-2 lg:right-auto lg:w-[420px]">
+        <div className="absolute right-0 left-0 z-40 mt-1 max-h-[70vh] overflow-auto rounded-[6px] border border-line-strong bg-surface text-ink shadow-2 lg:right-auto lg:w-[420px]">
           {hits.length === 0 ? (
             <p className="px-3 py-4 text-[13px] text-ink-3">Nothing found. Not in the site yet, so it&apos;s free to add.</p>
           ) : (

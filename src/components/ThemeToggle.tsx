@@ -48,7 +48,7 @@ export function ThemeSwitch({ tone = "page", className }: { tone?: "page" | "rai
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className={cx("grid grid-cols-3 gap-0.5 rounded-lg p-0.5", rail ? "bg-rail-2" : "bg-sunken border border-line", className)}
+      className={cx("grid grid-cols-3 gap-0.5 rounded-[4px] border p-0.5", rail ? "border-rail-line" : "bg-sunken border-line", className)}
     >
       {ORDER.map((c) => {
         const Icon = ICON[c];
@@ -63,9 +63,9 @@ export function ThemeSwitch({ tone = "page", className }: { tone?: "page" | "rai
             title={LABEL[c]}
             onClick={() => set(c)}
             className={cx(
-              "press grid h-8 place-items-center rounded-md",
+              "press grid h-8 place-items-center rounded-[3px]",
               on
-                ? rail ? "bg-rail-ink text-rail" : "bg-surface text-ink shadow-1"
+                ? rail ? "bg-rail-2 text-rail-ink shadow-[inset_0_0_0_1px_var(--rail-line)]" : "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line-strong)]"
                 : rail ? "text-rail-ink-2 hover:text-rail-ink" : "text-ink-3 hover:text-ink",
             )}
           >
@@ -89,7 +89,7 @@ export function ThemeButton({ className }: { className?: string }) {
       onClick={() => set(next)}
       aria-label={`Theme: ${LABEL[cur]}. Switch to ${LABEL[next]}`}
       title={`Theme: ${LABEL[cur]}`}
-      className={cx("press grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-sunken hover:text-ink", className)}
+      className={cx("press grid size-10 place-items-center rounded-[4px] text-ink-2 hover:bg-raised hover:text-ink", className)}
     >
       <Icon className="size-[18px]" aria-hidden />
     </button>
