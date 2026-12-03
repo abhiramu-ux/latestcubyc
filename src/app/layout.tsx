@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Sofia_Sans, Sofia_Sans_Condensed } from "next/font/google";
+import { Barlow, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 
-const display = Sofia_Sans_Condensed({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
-const body = Sofia_Sans({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+// DIN lineage, like the fest site's D-DIN: Semi Condensed for titles and HUD signage, Barlow for text.
+const display = Barlow_Semi_Condensed({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
+const body = Barlow({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: { default: "CUBYC Sponsorship", template: "%s · CUBYC Sponsorship" },
@@ -16,8 +17,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f4f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#060a17" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f1ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#070914" },
   ],
 };
 

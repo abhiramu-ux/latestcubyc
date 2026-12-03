@@ -1,148 +1,170 @@
 @import "tailwindcss";
 
 /*
-  World: a metro line diagram. Every deal rides one line; stages are stations.
-  Midnight enamel rail, porcelain ground (light) or midnight ground (dark).
-  Line inks each have one job:
-    signal (scarlet)  the one main action, and what is yours
-    amber             replies and meetings
-    cobalt            proposals and negotiation
-    good (green)      agreed, signed, paid
+  World: Mission Control. The app is CUBYC Fest's ground control and the sponsorship drive is the
+  mission. Taken from the fest itself: champagne gold on deep void, DIN-lineage type, chamfered
+  console panels, the isometric cube mark.
+
+  Ink jobs (one each):
+    signal (gold)      the one main action, what is yours, money
+    grey-line (moon)   outreach
+    amber (ion blue)   replied and meetings       (token name kept from v1; value is blue)
+    cobalt (nebula)    proposals and negotiation  (token name kept from v1; value is violet)
+    good (aurora)      agreed, signed, paid
+    bad (flare)        declined, errors
+  The console rail is void in both themes. Light theme is "chart paper".
   Theme: follows the system; [data-theme] on <html> overrides it (set before paint).
 */
 :root {
   color-scheme: light;
-  --paper: #f3f4f7;
-  --surface: #ffffff;
-  --sunken: #eceef3;
-  --raised: #e4e7ee;
-  --line: #e0e3ea;
-  --line-strong: #c7ccd8;
-  --ink: #0b1430;
-  --ink-2: #39435e;
-  --ink-3: #5f6983;
+  --paper: #f4f1ea;
+  --surface: #fffdf8;
+  --sunken: #efebe1;
+  --raised: #e7e2d5;
+  --line: rgba(70, 52, 16, 0.13);
+  --line-strong: rgba(70, 52, 16, 0.26);
+  --ink: #17130b;
+  --ink-2: #4a4436;
+  --ink-3: #6b6452;
 
-  --rail: #0b1430;
-  --rail-2: #16224a;
-  --rail-ink: #eef1f8;
-  --rail-ink-2: #a9b3cc;
-  --rail-line: #24315a;
+  --rail: #070914;
+  --rail-2: #141a30;
+  --rail-ink: #f4f1ea;
+  --rail-ink-2: #aaa492;
+  --rail-line: rgba(233, 194, 122, 0.16);
 
-  --signal: #d42a21;
-  --signal-ink: #ffffff;
-  --signal-text: #c2241c;
-  --signal-soft: rgba(212, 42, 33, 0.08);
-  --amber: #f2a900;
-  --amber-text: #855700;
-  --amber-soft: rgba(242, 169, 0, 0.14);
-  --cobalt: #1f4fd8;
-  --cobalt-text: #1c46c2;
-  --cobalt-soft: rgba(31, 79, 216, 0.09);
-  --grey-line: #9aa2b6;
+  --signal: #d7a850;
+  --signal-ink: #17130b;
+  --signal-text: #8a5e10;
+  --signal-soft: rgba(215, 168, 80, 0.16);
+  --champagne: #b8862e;
 
-  --good: #18924a;
-  --good-text: #12773b;
-  --good-soft: rgba(24, 146, 74, 0.1);
-  --warn: #f2a900;
-  --warn-text: #855700;
-  --warn-soft: rgba(242, 169, 0, 0.14);
-  --bad: #c2241c;
-  --bad-text: #b3211a;
-  --bad-soft: rgba(194, 36, 28, 0.08);
-  --focus: #1f4fd8;
+  --amber: #3f6fe0;
+  --amber-text: #2c58c2;
+  --amber-soft: rgba(63, 111, 224, 0.1);
+  --cobalt: #8455e0;
+  --cobalt-text: #6a3cc4;
+  --cobalt-soft: rgba(132, 85, 224, 0.1);
+  --grey-line: #858ca0;
 
-  --shadow-1: 0 1px 2px rgba(11, 20, 48, 0.06), 0 1px 1px rgba(11, 20, 48, 0.04);
-  --shadow-2: 0 8px 24px -8px rgba(11, 20, 48, 0.18), 0 2px 6px rgba(11, 20, 48, 0.06);
+  --good: #1e9e6e;
+  --good-text: #137650;
+  --good-soft: rgba(30, 158, 110, 0.11);
+  --warn: #d7a850;
+  --warn-text: #8a5e10;
+  --warn-soft: rgba(215, 168, 80, 0.16);
+  --bad: #e0522f;
+  --bad-text: #b3361a;
+  --bad-soft: rgba(224, 82, 47, 0.1);
+  --focus: #8a5e10;
+
+  --star: rgba(23, 19, 11, 0.09);
+  --shadow-1: 0 1px 2px rgba(40, 30, 10, 0.05);
+  --shadow-2: 0 12px 32px -12px rgba(40, 30, 10, 0.25), 0 2px 6px rgba(40, 30, 10, 0.06);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* dark: midnight ground, porcelain type, the same four line inks lit brighter */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { color-scheme: dark; }
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 
+/* dark: the fest's void, cream type, gold that lights up */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #060a17;
-    --surface: #0d1529;
-    --sunken: #0a1123;
-    --raised: #16203b;
-    --line: #1c2743;
-    --line-strong: #2b3858;
-    --ink: #eef1f8;
-    --ink-2: #b6bed2;
-    --ink-3: #8b95ae;
-    --rail: #0b1430;
-    --rail-2: #16224a;
-    --rail-ink: #eef1f8;
-    --rail-ink-2: #98a3bf;
-    --rail-line: #24315a;
-    --signal: #ff4b40;
-    --signal-ink: #ffffff;
-    --signal-text: #ff6e65;
-    --signal-soft: rgba(255, 75, 64, 0.13);
-    --amber: #ffc21a;
-    --amber-text: #ffcc4d;
-    --amber-soft: rgba(255, 194, 26, 0.13);
-    --cobalt: #5b8cff;
-    --cobalt-text: #84a8ff;
-    --cobalt-soft: rgba(91, 140, 255, 0.14);
-    --grey-line: #5d6884;
-    --good: #34c46a;
-    --good-text: #5cd68a;
-    --good-soft: rgba(52, 196, 106, 0.13);
-    --warn: #ffc21a;
-    --warn-text: #ffcc4d;
-    --warn-soft: rgba(255, 194, 26, 0.13);
-    --bad: #ff5a50;
-    --bad-text: #ff7a72;
-    --bad-soft: rgba(255, 90, 80, 0.13);
-    --focus: #84a8ff;
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-2: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+    --paper: #070914;
+    --surface: #0c1020;
+    --sunken: #090c18;
+    --raised: #141a30;
+    --line: rgba(233, 194, 122, 0.14);
+    --line-strong: rgba(233, 194, 122, 0.28);
+    --ink: #f4f1ea;
+    --ink-2: #bdb7a8;
+    --ink-3: #8c8778;
+    --rail: #070914;
+    --rail-2: #141a30;
+    --rail-ink: #f4f1ea;
+    --rail-ink-2: #aaa492;
+    --rail-line: rgba(233, 194, 122, 0.16);
+    --signal: #e9c27a;
+    --signal-ink: #120e05;
+    --signal-text: #e9c27a;
+    --signal-soft: rgba(233, 194, 122, 0.12);
+    --champagne: #f3d9a4;
+    --amber: #7fa8ff;
+    --amber-text: #9bbbff;
+    --amber-soft: rgba(127, 168, 255, 0.13);
+    --cobalt: #b48cff;
+    --cobalt-text: #c6a6ff;
+    --cobalt-soft: rgba(180, 140, 255, 0.13);
+    --grey-line: #9aa3b8;
+    --good: #5fd3a3;
+    --good-text: #7fddb6;
+    --good-soft: rgba(95, 211, 163, 0.12);
+    --warn: #e9c27a;
+    --warn-text: #e9c27a;
+    --warn-soft: rgba(233, 194, 122, 0.12);
+    --bad: #ff6b4a;
+    --bad-text: #ff8a6e;
+    --bad-soft: rgba(255, 107, 74, 0.12);
+    --focus: #f3d9a4;
+    --star: rgba(244, 241, 234, 0.5);
+    --shadow-1: none;
+    --shadow-2: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
   }
 }
 :root[data-theme="dark"] {
-  --paper: #060a17;
-  --surface: #0d1529;
-  --sunken: #0a1123;
-  --raised: #16203b;
-  --line: #1c2743;
-  --line-strong: #2b3858;
-  --ink: #eef1f8;
-  --ink-2: #b6bed2;
-  --ink-3: #8b95ae;
-  --rail: #0b1430;
-  --rail-2: #16224a;
-  --rail-ink: #eef1f8;
-  --rail-ink-2: #98a3bf;
-  --rail-line: #24315a;
-  --signal: #ff4b40;
-  --signal-ink: #ffffff;
-  --signal-text: #ff6e65;
-  --signal-soft: rgba(255, 75, 64, 0.13);
-  --amber: #ffc21a;
-  --amber-text: #ffcc4d;
-  --amber-soft: rgba(255, 194, 26, 0.13);
-  --cobalt: #5b8cff;
-  --cobalt-text: #84a8ff;
-  --cobalt-soft: rgba(91, 140, 255, 0.14);
-  --grey-line: #5d6884;
-  --good: #34c46a;
-  --good-text: #5cd68a;
-  --good-soft: rgba(52, 196, 106, 0.13);
-  --warn: #ffc21a;
-  --warn-text: #ffcc4d;
-  --warn-soft: rgba(255, 194, 26, 0.13);
-  --bad: #ff5a50;
-  --bad-text: #ff7a72;
-  --bad-soft: rgba(255, 90, 80, 0.13);
-  --focus: #84a8ff;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --paper: #070914;
+  --surface: #0c1020;
+  --sunken: #090c18;
+  --raised: #141a30;
+  --line: rgba(233, 194, 122, 0.14);
+  --line-strong: rgba(233, 194, 122, 0.28);
+  --ink: #f4f1ea;
+  --ink-2: #bdb7a8;
+  --ink-3: #8c8778;
+  --rail: #070914;
+  --rail-2: #141a30;
+  --rail-ink: #f4f1ea;
+  --rail-ink-2: #aaa492;
+  --rail-line: rgba(233, 194, 122, 0.16);
+  --signal: #e9c27a;
+  --signal-ink: #120e05;
+  --signal-text: #e9c27a;
+  --signal-soft: rgba(233, 194, 122, 0.12);
+  --champagne: #f3d9a4;
+  --amber: #7fa8ff;
+  --amber-text: #9bbbff;
+  --amber-soft: rgba(127, 168, 255, 0.13);
+  --cobalt: #b48cff;
+  --cobalt-text: #c6a6ff;
+  --cobalt-soft: rgba(180, 140, 255, 0.13);
+  --grey-line: #9aa3b8;
+  --good: #5fd3a3;
+  --good-text: #7fddb6;
+  --good-soft: rgba(95, 211, 163, 0.12);
+  --warn: #e9c27a;
+  --warn-text: #e9c27a;
+  --warn-soft: rgba(233, 194, 122, 0.12);
+  --bad: #ff6b4a;
+  --bad-text: #ff8a6e;
+  --bad-soft: rgba(255, 107, 74, 0.12);
+  --focus: #f3d9a4;
+  --star: rgba(244, 241, 234, 0.5);
+  --shadow-1: none;
+  --shadow-2: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+}
+
+/* stage groups read from the line inks, so they follow the theme */
+:root {
+  --stage-out: var(--grey-line);
+  --stage-reply: var(--amber);
+  --stage-deal: var(--cobalt);
+  --stage-won: var(--good);
+  --stage-lost: var(--bad);
 }
 
 @theme inline {
@@ -164,6 +186,7 @@
   --color-signal-ink: var(--signal-ink);
   --color-signal-text: var(--signal-text);
   --color-signal-soft: var(--signal-soft);
+  --color-champagne: var(--champagne);
   --color-amber: var(--amber);
   --color-amber-text: var(--amber-text);
   --color-amber-soft: var(--amber-soft);
@@ -180,6 +203,11 @@
   --color-bad: var(--bad);
   --color-bad-text: var(--bad-text);
   --color-bad-soft: var(--bad-soft);
+  --color-stage-out: var(--stage-out);
+  --color-stage-reply: var(--stage-reply);
+  --color-stage-deal: var(--stage-deal);
+  --color-stage-won: var(--stage-won);
+  --color-stage-lost: var(--stage-lost);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
   --shadow-1: var(--shadow-1);
@@ -192,56 +220,81 @@ html {
   background: var(--paper);
 }
 
+/* the ground: a still starfield in the dark, a dotted chart grid on paper */
 body {
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(1px 1px at 23px 41px, var(--star), transparent 1.5px),
+    radial-gradient(1px 1px at 131px 97px, var(--star), transparent 1.5px),
+    radial-gradient(1.5px 1.5px at 187px 23px, var(--star), transparent 2px),
+    radial-gradient(1px 1px at 71px 173px, var(--star), transparent 1.5px),
+    radial-gradient(1px 1px at 251px 211px, var(--star), transparent 1.5px),
+    radial-gradient(1px 1px at 307px 131px, var(--star), transparent 1.5px);
+  background-size: 337px 263px;
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 14.5px;
   line-height: 1.45;
   transition: background-color 200ms ease, color 200ms ease;
 }
+:root:not([data-theme="dark"]) body {
+  background-image: radial-gradient(circle at 1px 1px, var(--star) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body {
+    background-image:
+      radial-gradient(1px 1px at 23px 41px, var(--star), transparent 1.5px),
+      radial-gradient(1px 1px at 131px 97px, var(--star), transparent 1.5px),
+      radial-gradient(1.5px 1.5px at 187px 23px, var(--star), transparent 2px),
+      radial-gradient(1px 1px at 71px 173px, var(--star), transparent 1.5px),
+      radial-gradient(1px 1px at 251px 211px, var(--star), transparent 1.5px),
+      radial-gradient(1px 1px at 307px 131px, var(--star), transparent 1.5px);
+    background-size: 337px 263px;
+  }
+}
 
-/* station signage: condensed, upright, a little tracked */
 h1, h2, .display {
   font-family: var(--font-display), var(--font-body), sans-serif;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
-.sign {
+
+/* HUD signage: names a thing (a stage, a section, a readout). Never a kicker above a title. */
+.sign, .hud {
   font-family: var(--font-display), var(--font-body), sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-weight: 600;
 }
+.hud { letter-spacing: 0.18em; font-size: 11.5px; }
 
-/* figures line up in columns */
 .num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
 
-::selection { background: var(--cobalt); color: #fff; }
+::selection { background: var(--signal); color: var(--signal-ink); }
 input, textarea { caret-color: var(--signal); }
 a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 
 * { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
 
-/* inputs never zoom on iOS: keep 16px on touch screens */
 input, select, textarea { font-size: 16px; }
 @media (min-width: 768px) {
   input, select, textarea { font-size: 14px; }
 }
 select option { background: var(--surface); color: var(--ink); }
 input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
-:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
+:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(0.4); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
+  :root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(0.4); }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -249,35 +302,80 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
   .hoverable:hover { background: var(--sunken); }
 }
 
-/* press feedback on everything pressable */
-.press { transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.press { transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, filter 150ms ease; }
 .press:active { transform: scale(0.97); }
 
-/* a station: ring dot in the line's ink; filled at a terminus */
+/* ---------- console geometry ---------- */
+
+/*
+  Chamfer: the fest site's console panel, cut at top-left and bottom-right.
+  Drawn on two pseudo layers (edge, then fill) behind the content, so nothing inside is clipped:
+  dropdowns and focus rings still escape the panel.
+*/
+.chamfer, .panel, .chamfer-sm {
+  --cut: 12px;
+  --edge: var(--line);
+  --fill: var(--surface);
+  position: relative;
+  isolation: isolate;
+}
+.chamfer-sm { --cut: 7px; }
+.chamfer::before, .panel::before, .chamfer-sm::before,
+.chamfer::after, .panel::after, .chamfer-sm::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.chamfer::before, .panel::before, .chamfer-sm::before {
+  inset: 0;
+  background: var(--edge);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.chamfer::after, .panel::after, .chamfer-sm::after {
+  inset: 1px;
+  background: var(--fill);
+  clip-path: polygon(calc(var(--cut) - 0.41px) 0, 100% 0, 100% calc(100% - var(--cut) + 0.41px), calc(100% - var(--cut) + 0.41px) 100%, 0 100%, 0 calc(var(--cut) - 0.41px));
+}
+.panel { box-shadow: none; }
+
+/* corner ticks in gold on the two square corners, for showcase readouts */
+.ticks::after {
+  background:
+    linear-gradient(var(--signal), var(--signal)) top right / 14px 1.5px no-repeat,
+    linear-gradient(var(--signal), var(--signal)) top right / 1.5px 14px no-repeat,
+    linear-gradient(var(--signal), var(--signal)) bottom left / 14px 1.5px no-repeat,
+    linear-gradient(var(--signal), var(--signal)) bottom left / 1.5px 14px no-repeat,
+    var(--fill);
+}
+
+/* the cube's silhouette: a pointy-top hexagon */
+.hex { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+/* a station pip: hexagon in the stage hue */
 .station {
   display: inline-block;
   flex: none;
-  width: 11px;
+  width: 10px;
   height: 11px;
-  border-radius: 999px;
-  border: 3px solid var(--st, var(--grey-line));
-  background: var(--surface);
+  background: var(--st, var(--grey-line));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
-.station[data-fill] { background: var(--st, var(--grey-line)); }
-.station[data-branch] { border-style: dashed; border-width: 2px; }
+.station[data-branch] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--st, var(--grey-line));
+  clip-path: none;
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.8);
+}
 
-/* the route strip: line segments + stations, drawn on first view */
-.route-seg { transition: background-color 200ms ease; }
+/* ---------- signature motion ---------- */
+
 @keyframes route-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes station-pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 .route-animate .route-track { transform-origin: left center; animation: route-draw 900ms var(--ease-out) both; }
 .route-animate .route-stop { animation: station-pop 420ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 70ms); }
 
-/* panels: flat enamel surfaces, hairline edge, a little lift */
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-1); }
-
-/* scroll reveal, used on the dashboard, login and report only.
-   Content is visible by default; the reveal runs only where scroll timelines exist. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
@@ -298,9 +396,11 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
   to { opacity: 1; transform: none; filter: none; }
 }
 
-/* page entrance on showcase pages: one orchestrated rise */
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.ring-spin { animation: ring-spin 90s linear infinite; transform-origin: 50% 50%; }
 
 .dock-marker { visibility: hidden; }
 .dock-marker[data-ready] {
