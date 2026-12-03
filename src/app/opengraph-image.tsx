@@ -36,12 +36,12 @@ function stars() {
 }
 
 export default async function Image() {
-  const [svg, bold, semi] = await Promise.all([
-    readFile(join(process.cwd(), "src/app/icon.svg"), "utf8"),
+  const [logo, bold, semi] = await Promise.all([
+    readFile(join(process.cwd(), "public/brand/cubyc-logo.png")), // the fest logo, as on the fest site
     font(700),
     font(600),
   ]);
-  const cube = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+  const mark = `data:image/png;base64,${logo.toString("base64")}`;
   const fonts = [
     bold && { name: "Barlow", data: bold, weight: 700 as const, style: "normal" as const },
     semi && { name: "Barlow", data: semi, weight: 600 as const, style: "normal" as const },
@@ -90,9 +90,9 @@ export default async function Image() {
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1, paddingRight: 70 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1, paddingRight: 40 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered to PNG, not to the page */}
-          <img src={cube} width={330} height={351} alt="" />
+          <img src={mark} width={500} height={500} alt="" />
         </div>
       </div>
     ),
