@@ -213,7 +213,7 @@ export function QuickLog({
               className={cx(inputCls, err?.field === "company" && "border-bad")}
             />
             {openList && p.companyName.trim().length >= 2 && !p.companyId ? (
-              <ul className="absolute top-full right-0 left-0 z-20 mt-1 max-h-72 overflow-auto rounded-xl border border-line bg-surface py-1 shadow-2">
+              <ul className="absolute top-full right-0 left-0 z-20 mt-1 max-h-72 overflow-auto rounded-[4px] border border-line-strong bg-surface py-1 shadow-2">
                 {hits.map((h) => (
                   <li key={(h.contactId ?? "c") + h.companyId}>
                     <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(h)} className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-[13px] hover:bg-line">
@@ -381,7 +381,7 @@ export function QuickLog({
             <span>{confirm}</span>
             <span className="flex gap-1.5">
               <button type="button" onClick={() => setConfirm(null)} className="press h-8 rounded-md border border-warn/40 px-2.5">Cancel</button>
-              <button type="button" onClick={() => { setConfirm(null); save(true); }} className="press h-8 rounded-md bg-warn px-2.5 font-semibold text-[#2a1c00]">Log anyway</button>
+              <button type="button" onClick={() => { setConfirm(null); save(true); }} className="press h-8 rounded-md bg-warn px-2.5 font-semibold text-signal-ink">Log anyway</button>
             </span>
           </div>
         ) : null}

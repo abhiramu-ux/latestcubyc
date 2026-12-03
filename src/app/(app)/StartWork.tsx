@@ -10,7 +10,7 @@ export function StartWork({ startedAt }: { startedAt: string | null }) {
   if (at) {
     return (
       <p className="inline-flex h-9 items-center gap-2 rounded-md border border-good/25 bg-good-soft px-3 text-[13px] text-good-text">
-        <span className="size-1.5 rounded-full bg-good" aria-hidden />
+        <span className="hex h-[9px] w-[8px] bg-good" aria-hidden />
         Started work at <span className="num font-semibold">{istTime(at)}</span>
       </p>
     );

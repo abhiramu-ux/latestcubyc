@@ -67,19 +67,19 @@ export default async function Home() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[34px] leading-[1.02] font-extrabold md:text-[40px]">Hi {first}</h1>
+          <h1 className="text-[34px] leading-[1.02] font-bold md:text-[40px]">Hi {first}</h1>
           <p className="mt-1 text-[13.5px] text-ink-3">{weekday(today)}, {shortDay(today)}</p>
         </div>
         <StartWork startedAt={att.data?.started_at ?? null} />
       </div>
 
-      <section className="panel overflow-hidden" aria-labelledby="line-h">
+      <section className="panel ticks overflow-hidden" aria-labelledby="line-h">
         <dl className="grid grid-cols-2 border-b border-line md:grid-cols-4">
           {stats.map(([label, value, sub], i) => (
             <div key={label} className={cx("px-4 py-3 md:px-5", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line md:border-t-0", i === 2 && "md:border-l")}>
-              <dt className="text-[12.5px] font-medium text-ink-3">{label}</dt>
+              <dt className="hud text-[10px] text-ink-3">{label}</dt>
               <dd className="mt-1 flex items-baseline gap-2">
-                <span className="display num text-[28px] leading-none font-extrabold">{value}</span>
+                <span className="display num text-[28px] leading-none font-bold">{value}</span>
                 <span className="text-[12px] text-ink-3">{sub}</span>
               </dd>
             </div>

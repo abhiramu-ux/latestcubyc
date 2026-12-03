@@ -89,7 +89,7 @@ export default async function AdminHome() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 text-[13.5px] font-medium">
                         {r.title}
-                        {r.count ? <span className="num rounded-full bg-warn px-1.5 text-[11px] leading-[18px] font-bold text-[#2a1c00]">{r.count}</span> : null}
+                        {r.count ? <span className="num rounded-[3px] bg-warn px-1.5 text-[11px] leading-[18px] font-bold text-signal-ink">{r.count}</span> : null}
                       </span>
                       <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{r.sub}</span>
                     </span>
@@ -104,7 +104,7 @@ export default async function AdminHome() {
                         <span className="text-[13.5px] font-medium">{r.title}</span>
                         <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{r.sub}</span>
                       </span>
-                      <span className="shrink-0 rounded-full border border-line-strong px-2 text-[11px] leading-5 text-ink-3">Being built</span>
+                      <span className="shrink-0 hud rounded-[3px] border border-dashed border-line-strong px-2 text-[9.5px] leading-5 text-ink-3">Being built</span>
                     </div>
                   )}
                 </li>

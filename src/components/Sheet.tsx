@@ -28,7 +28,7 @@ export function Sheet({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-xl border border-line bg-surface p-0 text-ink backdrop:bg-black/35 sm:m-auto sm:rounded-xl ${wide ? "sm:max-w-[720px]" : "sm:max-w-[460px]"}`}
+      className={`m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-[6px] border border-line-strong bg-surface p-0 text-ink backdrop:bg-[#070914]/60 sm:m-auto sm:rounded-[6px] ${wide ? "sm:max-w-[720px]" : "sm:max-w-[460px]"}`}
     >
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-4 py-3">
         <h2 className="sign text-[14px] tracking-[0.06em]">{title}</h2>

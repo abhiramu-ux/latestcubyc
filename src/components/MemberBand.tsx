@@ -1,11 +1,11 @@
 import { cx } from "./ui";
 
 /** Nine line colours; each member keeps one for the season, like their own metro line. */
-export const BAND_COLORS = ["#d42a21", "#1f4fd8", "#18924a", "#e3a008", "#0d8a8a", "#b23c86", "#e0641b", "#4a5878", "#6f8a12"];
-const DARK_TEXT = new Set(["#e3a008"]);
+export const BAND_COLORS = ["#3f6fe0", "#7d55d8", "#1f9670", "#d7a850", "#1d8fa6", "#b4467f", "#d9603a", "#56648a", "#6a8f24"];
+const DARK_TEXT = new Set(["#d7a850"]);
 
 export function bandColorFor(id: string | null | undefined, people: { id: string; created_at?: string }[]): string {
-  if (!id) return "#8b95ae";
+  if (!id) return "#8a90a6";
   const ordered = [...people].sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "") || a.id.localeCompare(b.id));
   const i = ordered.findIndex((p) => p.id === id);
   return BAND_COLORS[(i < 0 ? 0 : i) % BAND_COLORS.length];
@@ -23,7 +23,7 @@ export function MemberBand({ name, color, you, className }: { name: string; colo
       <span
         aria-hidden
         className="grid size-[22px] place-items-center rounded-md text-[10.5px] font-bold tracking-[0.02em]"
-        style={{ background: color, color: DARK_TEXT.has(color) ? "#0b1430" : "#fff" }}
+        style={{ background: color, color: DARK_TEXT.has(color) ? "#070914" : "#fff" }}
       >
         {initials(name)}
       </span>

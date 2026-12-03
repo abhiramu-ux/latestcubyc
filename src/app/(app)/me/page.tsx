@@ -61,7 +61,7 @@ export default async function MePage() {
                 <span className="block text-[14px] font-medium">{i.label}</span>
                 <span className="block truncate text-[12.5px] text-ink-3">{i.sub}</span>
               </span>
-              <span className="shrink-0 rounded-full border border-line-strong px-2 text-[11px] leading-5 text-ink-3">Being built</span>
+              <span className="shrink-0 hud rounded-[3px] border border-dashed border-line-strong px-2 text-[9.5px] leading-5 text-ink-3">Being built</span>
             </li>
           ),
         )}

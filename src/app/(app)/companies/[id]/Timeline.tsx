@@ -78,7 +78,7 @@ function Entry({ i, who, contact, outcome, editable }: { i: Interaction; who: st
   const [pending, start] = useTransition();
   return (
     <li className="relative border-t border-line py-3 pr-4 pl-8">
-      <span className={cx("absolute top-[18px] left-4 size-2 rounded-full", i.kind === "note" ? "bg-line-strong" : "bg-signal")} />
+      <span className={cx("hex absolute top-[17px] left-[15px] h-[11px] w-[10px]", i.kind === "note" ? "bg-line-strong" : "bg-signal")} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="text-sm">
           <span className="font-medium">{who}</span>

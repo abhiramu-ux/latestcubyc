@@ -130,7 +130,7 @@ export function LogForm({
               role="radio"
               aria-checked={kind === k}
               onClick={() => setKind(k)}
-              className={cx("h-9 rounded-full border px-3.5 text-sm", kind === k ? "border-signal bg-signal text-signal-ink" : "border-line-strong bg-surface text-ink-2")}
+              className={cx("h-9 rounded-[4px] border px-3.5 text-sm", kind === k ? "border-signal bg-signal-soft font-medium text-ink" : "border-line-strong bg-surface text-ink-2")}
             >
               {label}
             </button>
@@ -146,12 +146,12 @@ export function LogForm({
               <label
                 key={o.key}
                 className={cx(
-                  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm",
+                  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[4px] border px-3 py-2 text-sm",
                   outcomeKey === o.key ? "border-signal bg-signal-soft font-medium" : "border-line bg-surface",
                 )}
               >
                 <input type="radio" name="outcome" value={o.key} checked={outcomeKey === o.key} onChange={() => setOutcomeKey(o.key)} className="sr-only" />
-                <span className={cx("size-3.5 shrink-0 rounded-full border", outcomeKey === o.key ? "border-[5px] border-signal" : "border-line-strong")} />
+                <span className={cx("hex size-3.5 shrink-0", outcomeKey === o.key ? "bg-signal" : "bg-line-strong")} />
                 {o.label}
                 {o.target_stage ? <span className="ml-auto hidden text-[11px] text-ink-3 sm:inline">→ {o.target_stage}</span> : null}
               </label>

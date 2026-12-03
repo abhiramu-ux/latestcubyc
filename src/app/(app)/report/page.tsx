@@ -24,7 +24,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
   return (
     <div>
       <PageHead title="Daily report" sub="What you did today beyond the calls you logged. Faculty see the totals on the dashboard." />
-      <div className="mb-5 inline-flex gap-0.5 rounded-xl border border-line bg-sunken p-1">
+      <div className="mb-5 inline-flex gap-0.5 rounded-[4px] border border-line bg-sunken p-1">
         {allowed.map((d) => (
           <a
             key={d}
